@@ -1,0 +1,96 @@
+{
+  "nodes": [
+    {
+      "id": "methods",
+      "title": "Survey methods",
+      "filename": "methods.png",
+      "excerpt": "A field notebook records the time and location of every observation. Use the same instrument settings across the entire survey.",
+      "category": "Unsorted",
+      "goal_id": null,
+      "topic_id": "methods",
+      "representative_id": "methods",
+      "indexed": true
+    },
+    {
+      "id": "repeat",
+      "title": "A field notebook records the time and location of every observation.",
+      "filename": "repeat.png",
+      "excerpt": "A field notebook records the time and location of every observation. Use the same instrument settings across the entire survey. Presenter B",
+      "category": "Unsorted",
+      "goal_id": null,
+      "topic_id": "methods",
+      "representative_id": "methods",
+      "indexed": true
+    },
+    {
+      "id": "example",
+      "title": "Sampling error",
+      "filename": "example.png",
+      "excerpt": "Compare repeat observations to estimate sampling error.",
+      "category": "Unsorted",
+      "goal_id": null,
+      "topic_id": "methods",
+      "representative_id": "example",
+      "indexed": true
+    },
+    {
+      "id": "solo",
+      "title": "An image with no semantic index yet.",
+      "filename": "solo.png",
+      "excerpt": "An image with no semantic index yet.",
+      "category": "Unsorted",
+      "goal_id": null,
+      "topic_id": null,
+      "representative_id": "solo",
+      "indexed": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "methods",
+      "target": "repeat",
+      "similarity": 0.895
+    },
+    {
+      "source": "methods",
+      "target": "example",
+      "similarity": 0.724
+    },
+    {
+      "source": "repeat",
+      "target": "example",
+      "similarity": 0.664
+    }
+  ],
+  "topics": [
+    {
+      "id": "methods",
+      "title": "Survey methods",
+      "summary": "“Survey methods” and “Sampling error” cover related material in Survey methods.",
+      "evidence": [
+        {
+          "id": "methods",
+          "excerpt": "A field notebook records the time and location of every observation. Use the same instrument settings across the entire survey."
+        },
+        {
+          "id": "example",
+          "excerpt": "Compare repeat observations to estimate sampling error."
+        }
+      ],
+      "members": [
+        "methods",
+        "repeat",
+        "example"
+      ],
+      "highlights": [
+        "methods",
+        "example"
+      ],
+      "feedback_state": null
+    }
+  ],
+  "home_topic_ids": [
+    "methods"
+  ],
+  "min_similarity": 0.62
+}
