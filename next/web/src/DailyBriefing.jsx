@@ -41,7 +41,7 @@ function FeedbackButtons({ item, busy, onAction }) {
   </div>
 }
 
-function Today({ data, onShown, onOpen, onBrowse, onAction, busy, onBusyChange }) {
+export function Today({ data, onShown, onOpen, onBrowse, onAction, busy, onBusyChange }) {
   const [selectedId, setSelectedId] = useState(null)
   const [optionsFor, setOptionsFor] = useState(null)
   const optionsId = useId()
