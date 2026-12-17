@@ -22,6 +22,12 @@ sources/
 /mindvault-capabilities.png
 /decisions.md
 /saturday-plan.md
-/next/api/eval/
+/next/api/eval/*
+!/next/api/eval/recommendation_quality.py
+!/next/api/eval/ask_quality.py
+!/next/api/eval/action_workflow.py
+!/next/api/eval/common.py
+!/next/api/eval/results-*.json
+/demo/library-map.html
 /next/retrieval.md
 /next/architecture.md

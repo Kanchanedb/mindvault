@@ -1,0 +1,396 @@
+[
+  {
+    "suite": "recommendations",
+    "run_utc": "2026-12-17T16:21:32+00:00",
+    "passed": true,
+    "expected": {
+      "before": 17,
+      "after": 18,
+      "slots": 18
+    },
+    "actual": {
+      "before": 17,
+      "after": 18,
+      "slots": 18
+    },
+    "similarities": "recorded nomic-embed-text",
+    "shortlists": [
+      {
+        "goal": "FDE leadership",
+        "examples_linked": true,
+        "before": {
+          "ids": [
+            "delivery",
+            "workflow",
+            "discovery"
+          ],
+          "relevant": 3
+        },
+        "after": {
+          "ids": [
+            "delivery",
+            "workflow",
+            "discovery"
+          ],
+          "relevant": 3
+        }
+      },
+      {
+        "goal": "FDE leadership",
+        "examples_linked": false,
+        "before": {
+          "ids": [
+            "delivery",
+            "handoff",
+            "discovery"
+          ],
+          "relevant": 3
+        },
+        "after": {
+          "ids": [
+            "delivery",
+            "handoff",
+            "discovery"
+          ],
+          "relevant": 3
+        }
+      },
+      {
+        "goal": "Container gardening",
+        "examples_linked": true,
+        "before": {
+          "ids": [
+            "watering",
+            "tomatoes",
+            "drainage"
+          ],
+          "relevant": 3
+        },
+        "after": {
+          "ids": [
+            "watering",
+            "tomatoes",
+            "drainage"
+          ],
+          "relevant": 3
+        }
+      },
+      {
+        "goal": "Container gardening",
+        "examples_linked": false,
+        "before": {
+          "ids": [
+            "watering",
+            "drainage",
+            "fertilizer"
+          ],
+          "relevant": 3
+        },
+        "after": {
+          "ids": [
+            "watering",
+            "drainage",
+            "fertilizer"
+          ],
+          "relevant": 3
+        }
+      },
+      {
+        "goal": "AI agents",
+        "examples_linked": true,
+        "before": {
+          "ids": [
+            "audit",
+            "permissions",
+            "fallback"
+          ],
+          "relevant": 3
+        },
+        "after": {
+          "ids": [
+            "audit",
+            "fallback",
+            "testing"
+          ],
+          "relevant": 3
+        }
+      },
+      {
+        "goal": "AI agents",
+        "examples_linked": false,
+        "before": {
+          "ids": [
+            "permissions",
+            "fallback",
+            "branding"
+          ],
+          "relevant": 2
+        },
+        "after": {
+          "ids": [
+            "permissions",
+            "fallback",
+            "testing"
+          ],
+          "relevant": 3
+        }
+      }
+    ]
+  },
+  {
+    "suite": "actions",
+    "run_utc": "2026-12-17T16:21:32+00:00",
+    "passed": true,
+    "expected": {
+      "review_due_after_completion": true,
+      "reviewed_before_outcome": 0,
+      "done": 4,
+      "reviewed": 4,
+      "sources_used": 2,
+      "worked": 1,
+      "partial": 3,
+      "quick_applied": 0,
+      "remaining_due": 0,
+      "after_deletion": {
+        "answer_cleared": true,
+        "outcome": "worked",
+        "sources": 1
+      }
+    },
+    "actual": {
+      "review_due_after_completion": true,
+      "reviewed_before_outcome": 0,
+      "done": 4,
+      "reviewed": 4,
+      "sources_used": 2,
+      "worked": 1,
+      "partial": 3,
+      "quick_applied": 0,
+      "remaining_due": 0,
+      "after_deletion": {
+        "answer_cleared": true,
+        "outcome": "worked",
+        "sources": 1
+      }
+    }
+  },
+  {
+    "suite": "ask",
+    "run_utc": "2026-12-17T16:21:50+00:00",
+    "passed": true,
+    "expected": {
+      "supported": 8,
+      "abstained": 5,
+      "service_error": 0,
+      "verification_error": 0,
+      "mismatch": 0
+    },
+    "actual": {
+      "supported": 8,
+      "abstained": 5,
+      "service_error": 0,
+      "verification_error": 0,
+      "mismatch": 0
+    },
+    "cases": [
+      {
+        "case": "recipe list after long preface",
+        "question": "What recipes did I save?",
+        "status": "supported",
+        "expected_source": "IMG_4170.png",
+        "expected_terms": [
+          "Moringa Dal",
+          "Coconut Stir-Fry",
+          "Moringa Chapati",
+          "Moringa Leaf Soup"
+        ],
+        "answer": "• Moringa Dal [2]\n• Coconut Stir-Fry [2]\n• Moringa Chapati [2]\n• Moringa Leaf Soup [2]",
+        "sources": [
+          {
+            "file": "IMG_4170.png",
+            "citation": 2,
+            "excerpt": "Moringa Dal  Simmer yellow lentils with moringa leaves, turmeric and fresh lemon. … Coconut Stir-Fry\nToss chopped moringa leaves with grated coconut and mustard seeds. … Moringa Chapati: Fold chopped leaves into soft wheat dough\nbefore rolling. … Moringa Leaf\nSoup  Blend tender moringa leaves with onions and ginger."
+          }
+        ]
+      },
+      {
+        "case": "semantic paraphrase",
+        "question": "Which dishes can I make with green leafy vegetables?",
+        "status": "supported",
+        "expected_source": "IMG_4170.png",
+        "expected_terms": [
+          "Moringa Dal",
+          "Coconut Stir-Fry",
+          "Moringa Chapati",
+          "Moringa Leaf Soup"
+        ],
+        "answer": "• Moringa Dal [1]\n• Coconut Stir-Fry [1]\n• Moringa Chapati [1]\n• Moringa Leaf Soup [1]",
+        "sources": [
+          {
+            "file": "IMG_4170.png",
+            "citation": 1,
+            "excerpt": "Moringa Dal  Simmer yellow lentils with moringa leaves, turmeric and fresh lemon. … Coconut Stir-Fry\nToss chopped moringa leaves with grated coconut and mustard seeds. … Moringa Chapati: Fold chopped leaves into soft wheat dough\nbefore rolling. … Moringa Leaf\nSoup  Blend tender moringa leaves with onions and ginger."
+          }
+        ]
+      },
+      {
+        "case": "specific detail",
+        "question": "How many minutes should I simmer the leaves for Moringa Leaf Soup?",
+        "status": "supported",
+        "expected_source": "IMG_4170.png",
+        "expected_terms": [
+          "12"
+        ],
+        "answer": "12 minutes [1]",
+        "sources": [
+          {
+            "file": "IMG_4170.png",
+            "citation": 1,
+            "excerpt": "For the soup, simmer the leaves for 12 minutes before blending."
+          }
+        ]
+      },
+      {
+        "case": "missing detail in a relevant source",
+        "question": "How many calories per serving does the Moringa Leaf Soup contain?",
+        "status": "abstained",
+        "expected_source": null,
+        "expected_terms": [],
+        "answer": "I couldn't find a passage in your saved material that answers this question.",
+        "sources": []
+      },
+      {
+        "case": "unrelated question",
+        "question": "What is my flight confirmation code for Lisbon?",
+        "status": "abstained",
+        "expected_source": null,
+        "expected_terms": [],
+        "answer": "I couldn't find a passage in your saved material that answers this question.",
+        "sources": []
+      },
+      {
+        "case": "conference time",
+        "question": "When does registration for the conference start?",
+        "status": "supported",
+        "expected_source": "conference.png",
+        "expected_terms": [
+          "eight"
+        ],
+        "answer": "Team registration opens at eight in the morning. [1]",
+        "sources": [
+          {
+            "file": "conference.png",
+            "citation": 1,
+            "excerpt": "Team registration opens at eight in the morning."
+          }
+        ]
+      },
+      {
+        "case": "owner's reason",
+        "question": "Why did I save the garden cookbook?",
+        "status": "supported",
+        "expected_source": "IMG_4170.png",
+        "expected_terms": [
+          "your note",
+          "community garden"
+        ],
+        "answer": "Your note: I wanted ideas for using greens from the community garden. [1]",
+        "sources": [
+          {
+            "file": "IMG_4170.png",
+            "citation": 1,
+            "excerpt": "Your note: I wanted ideas for using greens from the community garden."
+          }
+        ]
+      },
+      {
+        "case": "time belongs to another dish",
+        "question": "How many minutes should I simmer Moringa Dal?",
+        "status": "abstained",
+        "expected_source": null,
+        "expected_terms": [],
+        "answer": "I couldn't find a passage in your saved material that answers this question.",
+        "sources": []
+      },
+      {
+        "case": "lowercase dish has no recorded time",
+        "question": "how many minutes should i simmer moringa dal?",
+        "status": "abstained",
+        "expected_source": null,
+        "expected_terms": [],
+        "answer": "I couldn't find a passage in your saved material that answers this question.",
+        "sources": []
+      },
+      {
+        "case": "conference checklist",
+        "question": "What items should I bring to the conference?",
+        "status": "supported",
+        "expected_source": "conference.png",
+        "expected_terms": [
+          "badge",
+          "notebook",
+          "printed schedule"
+        ],
+        "answer": "• badge [1]\n• notebook [1]\n• printed schedule [1]",
+        "sources": [
+          {
+            "file": "conference.png",
+            "citation": 1,
+            "excerpt": "Bring your badge, a notebook and the printed schedule."
+          }
+        ]
+      },
+      {
+        "case": "template lacks actual owner and due date",
+        "question": "Who owns the meeting recap and what deadline did they give?",
+        "status": "abstained",
+        "expected_source": null,
+        "expected_terms": [],
+        "answer": "I couldn't find a passage in your saved material that answers this question.",
+        "sources": []
+      },
+      {
+        "case": "equivalent saved-recipes wording",
+        "question": "Which cooking recipes are in my screenshots?",
+        "status": "supported",
+        "expected_source": "IMG_4170.png",
+        "expected_terms": [
+          "Moringa Dal",
+          "Coconut Stir-Fry",
+          "Moringa Chapati",
+          "Moringa Leaf Soup"
+        ],
+        "answer": "• Moringa Dal [1]\n• Coconut Stir-Fry [1]\n• Moringa Chapati [1]\n• Moringa Leaf Soup [1]",
+        "sources": [
+          {
+            "file": "IMG_4170.png",
+            "citation": 1,
+            "excerpt": "Moringa Dal  Simmer yellow lentils with moringa leaves, turmeric and fresh lemon. … Coconut Stir-Fry\nToss chopped moringa leaves with grated coconut and mustard seeds. … Moringa Chapati: Fold chopped leaves into soft wheat dough\nbefore rolling. … Moringa Leaf\nSoup  Blend tender moringa leaves with onions and ginger."
+          }
+        ]
+      },
+      {
+        "case": "equivalent ingredient wording",
+        "question": "What are the names of the dishes using moringa leaves?",
+        "status": "supported",
+        "expected_source": "IMG_4170.png",
+        "expected_terms": [
+          "Moringa Dal",
+          "Coconut Stir-Fry",
+          "Moringa Chapati",
+          "Moringa Leaf Soup"
+        ],
+        "answer": "• Moringa Dal [1]\n• Coconut Stir-Fry [1]\n• Moringa Chapati [1]\n• Moringa Leaf Soup [1]",
+        "sources": [
+          {
+            "file": "IMG_4170.png",
+            "citation": 1,
+            "excerpt": "Moringa Dal  Simmer yellow lentils with moringa leaves, turmeric and fresh lemon. … Coconut Stir-Fry\nToss chopped moringa leaves with grated coconut and mustard seeds. … Moringa Chapati: Fold chopped leaves into soft wheat dough\nbefore rolling. … Moringa Leaf\nSoup  Blend tender moringa leaves with onions and ginger."
+          }
+        ]
+      }
+    ],
+    "chat": "llama3.2:3b",
+    "embeddings": "nomic-embed-text"
+  }
+]
