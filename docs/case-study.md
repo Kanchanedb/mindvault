@@ -38,7 +38,7 @@ A saved image is only useful if I can find it again. Page through a searchable c
 
 **What if OCR misreads the image?**
 
-Keep the original alongside extracted text. It costs disk space, but a reader can check a number against its source.
+Keep the original alongside extracted text. It costs disk space, but a reader can check a number against its source. Later, [image analysis](#16) added a way to interpret visual content that OCR misses.
 
 [Implementation](../next/api/app/main.py#L608-L649) · [Test](../next/api/tests/test_imports.py#L28-L39)
 
@@ -176,13 +176,13 @@ Use the saved profile, even when it has the same name as a built-in category. Cl
 
 ## 16
 
-**Can a visual hint replace extracted text?**
+**How does MindVault understand a screenshot beyond its words?**
 
-Keep descriptions separate from OCR and require more than a visual guess before filing. This leaves ambiguous screenshots for manual review.
+I added optional Qwen3-VL image analysis after OCR. It reads the pixels and suggests a description, topics and possible titles. Descriptions and topics help with filing. A saved category can aid retrieval, while [Ask keeps generated visual claims out of its sources](architecture.md#where-vision-enters-the-pipeline).
 
 [Implementation](../next/api/app/vision.py) · [Test](../next/api/tests/test_vision.py#L62-L67)
 
-**Result** A response trying to set a category or overwrite text is rejected. A [visual-only suggestion](../next/api/tests/test_categories.py#L48-L55) stays at possible confidence.
+**Result** A response trying to overwrite text is rejected. In the [rice example](../next/api/tests/test_vision_evidence.py), the visual hint suggests Recipes but cannot answer a question about cooking time. [See the local model check](evaluation-results.md#what-do-ocr-and-vision-each-see).
 
 ## 17
 

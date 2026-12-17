@@ -1,6 +1,6 @@
 # Design decisions
 
-Imagine saving a rice recipe on your phone, searching for it a week later, and trying it on Sunday. Five choices shape what MindVault does along the way.
+Imagine saving a rice recipe on your phone, searching for it a week later, and trying it on Sunday. Six choices shape what MindVault does along the way.
 
 ## Keep one library on the Mac
 
@@ -9,6 +9,14 @@ The phone opens the same library as the desktop over local HTTPS. The Mac stores
 This avoids syncing two copies of the library. The trade-off is availability. The phone needs a connection to the Mac, and a complete backup needs both the image files and the database.
 
 See the [network launcher](../next/scripts/run-local-network.sh), [import handler](../next/api/app/main.py) and [service defaults](../next/api/app/config.py).
+
+## Give image analysis a different job from OCR
+
+OCR can read “Simmer for 15 min” while missing what the photo shows. I added optional local image analysis to help organize screenshots with little readable text. A picture of a bowl of rice can suggest Recipes. It cannot establish the simmer time.
+
+Appending generated descriptions to the OCR field would allow a visual guess to appear as quoted text. I kept the [two representations separate](architecture.md#where-vision-enters-the-pipeline). This limits what Ask can answer from a picture alone. It also lets the owner remove the visual analysis without losing the original text or notes.
+
+[See the conflicting-time test](../next/api/tests/test_vision_evidence.py) and [the filing rules](case-study.md#16).
 
 ## Search by words and meaning
 

@@ -2,27 +2,29 @@
 
 “How long did that recipe say to simmer the rice? And did it work last time?” The first question needs the original screenshot. The second needs a record of what happened in the kitchen.
 
+**What changed after OCR?** The first version could read the words on a recipe. Later I added [optional local vision](../next/README.md#local-vision) so MindVault can also describe the picture. A bowl of rice can help it suggest Recipes. To answer “How long should it simmer?”, it still needs a source for the time.
+
 ![The cook saves a recipe, checks the cited simmer time, tries it and records the result.](../assets/product-journey.png)
 
 This fictional example follows one screenshot through MindVault. In the app, open **Product evolution** in the footer to explore the chapters or try a search in your own library.
 
 ## Seven decisions
 
-### 01 · Capture · Keep the original in view
+### 01 · Capture · Read the words and understand the image
 
 The cook saves a screenshot that says “Simmer for 15 min” and adds a note to try it on Sunday.
 
-**Decision** Read the picture with local optical character recognition (OCR). Keep the original, extracted text and personal note separate so the cook can check the wording.
+**Decision** Tesseract uses optical character recognition (OCR) to read “Simmer for 15 min.” When the cook enables local vision, Qwen3-VL also examines the image and suggests a description, topics and possible titles.
 
-**Trade-off** OCR can misread a number. The original remains available for review.
+**Trade-off** A model can mistake a dish or misread a title. The original, editable text, personal note and generated description stay separate so the cook can check each one.
 
-**Evidence** The [import tests](../next/api/tests/test_imports.py) check that a saved image survives the extraction step.
+**Evidence** The [import test](../next/api/tests/test_imports.py) checks that the original survives extraction. The [vision tests](../next/api/tests/test_vision.py) check that image analysis cannot overwrite the text.
 
 ### 02 · Index · Find a recipe without its exact wording
 
 On Sunday, the cook remembers “rice cooking time” but the recipe says “simmer.”
 
-**Decision** Combine PostgreSQL keyword search with local embeddings so the cook can search by words or meaning.
+**Decision** Combine keyword search with embeddings of screenshot text and personal notes. A separate embedding of the visual description and topics helps match categories.
 
 **Trade-off** A similar recipe may rank highly. Opening the screenshot helps confirm which one the cook saved.
 
@@ -32,7 +34,7 @@ On Sunday, the cook remembers “rice cooking time” but the recipe says “sim
 
 The recipe belongs under Recipes. The cook also wants to use it for meal prep.
 
-**Decision** Let the cook file the screenshot by category and link it to a goal. Offer related screenshots separately.
+**Decision** Use visual clues alongside text to suggest a category. A saved category can help a keyword search find the screenshot. The cook can also link it to a goal.
 
 **Trade-off** A narrow goal filter can miss an unfiled recipe. A broader search can include less relevant results.
 
@@ -42,11 +44,11 @@ The recipe belongs under Recipes. The cook also wants to use it for meal prep.
 
 Two recipes mention rice. Only one gives the simmer time the cook needs.
 
-**Decision** Select passages for the question and cite the supporting screenshot. The cook can open the source and check “15 min.”
+**Decision** Use retrieval-augmented generation (RAG) to find relevant screenshots, select passages and cite the source of “15 min.” The cook can open the original to check the number.
 
-**Trade-off** If the text is unreadable, MindVault may have too little evidence to answer.
+**Trade-off** A photo of rice can help organize the library. If only the visual description gives a cooking time, Ask has too little evidence to cite it.
 
-**Evidence** The [answer tests](../next/api/tests/test_ask.py) check that a recipe answer cites only its supporting source.
+**Evidence** In a [controlled test](../next/api/tests/test_vision_evidence.py), the text says 15 minutes and the generated description says 45. Only the 15-minute passage reaches Ask.
 
 ### 05 · Learn · Let corrections guide suggestions
 

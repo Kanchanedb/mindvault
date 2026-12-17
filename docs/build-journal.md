@@ -6,6 +6,10 @@ The public repository started with a [curated snapshot](https://github.com/Kanch
 
 ## December 17, 2026
 
+### What can an image tell us?
+
+I revisited [the decision to add vision after OCR](case-study.md#16). On the same [public diagram](../assets/capabilities.png), OCR recovered the words while the image model recognized a four-panel workflow. A [new test](../next/api/tests/test_vision_evidence.py) checks that an invented time in a visual description stays out of the answer even when the description helps categorize the screenshot. [See the result and limits](evaluation-results.md#what-do-ocr-and-vision-each-see).
+
 ### A failed request can look like a safe answer
 
 The old scorer accepted a refusal if the answer had no sources and contained words such as “enough”. A timeout could satisfy both conditions. The [new scorer and its regression tests](case-study.md#26) require an explicit missing-evidence response. In the [recorded rerun](https://github.com/Kanchanedb/mindvault/blob/184616cdccb8f800bbfd37e62e1ea6e531c3d40f/next/api/eval/results-2026-12-17.json), eight questions got supported answers and five had genuine abstentions. None failed because a service was unavailable.

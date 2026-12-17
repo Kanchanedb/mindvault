@@ -94,3 +94,33 @@ The [similarity query](../next/api/app/topics.py#L304-L323) considers each pair 
 [Raw timings](../next/api/eval/map-query-2026-12-17.json) include the initial run separately. The local Docker environment had 10 logical CPUs and 7.75 GiB of memory. Timings exclude data creation, embedding generation, graph construction and browser rendering. Different hardware and score distributions will change them.
 
 Run `.venv/bin/python -m eval.map_query` from `next/api` with the [disposable test database](#checks-you-can-run) still running. The [benchmark](../next/api/eval/map_query.py) checks the edge count, with no time threshold. Before changing the query, compare a candidate optimization against the same edges to see if it drops a useful connection.
+
+## What do OCR and vision each see?
+
+On December 17, 2026 I ran both readers on the [same public diagram](../assets/capabilities.png). Tesseract extracted the labels “Save”, “Find”, “Check” and “Review” and their captions. Qwen3-VL 4B described a four-panel workflow and suggested topics including text extraction and source verification. The local embedding model produced a separate 768-dimensional vector for the description and topics.
+
+I then passed just that generated context and its vector to Ask, leaving the screenshot text empty. Ask returned its missing-evidence message with no citations. This was a check of one diagram and the evidence selection code. It does not estimate vision accuracy, test the entire import workflow or extend the 13-question text evaluation.
+
+The [two automated checks](../next/api/tests/test_vision_evidence.py) use invented inputs and run without a model. A visual hint alone produces a possible Recipes match. When the description says 45 minutes and the screenshot text says 15, only the 15-minute passage reaches the answer prompt.
+
+To repeat the model check, install [local vision](../next/README.md#local-vision), Tesseract, the default embedding model and the [API dependencies](../next/README.md#first-time-setup). From `next/api`, run the following. It reads the public PNG directly and leaves your library untouched. Model wording may vary.
+
+```sh
+.venv/bin/python - <<'PY'
+from pathlib import Path
+from app import ask, services, vision
+
+vision.UPLOAD_DIR = Path("../../assets").resolve()
+image = "capabilities.png"
+text, status = services.extract_text_with_status(vision.UPLOAD_DIR / image)
+print(status, text)
+context = vision.read_visual_context(image)
+vector = vision.visual_vector(context)
+print(context, len(vector or []))
+sample = dict(original_name=image, extracted_text="", visual_context=context, visual_embedding=vector)
+reply = ask.answer_from_library("What is pictured here?", [sample])
+print(reply)
+assert text and context["description"] and len(vector or []) == 768
+assert reply == {"answer": ask.NO_EVIDENCE, "sources": []}
+PY
+```
