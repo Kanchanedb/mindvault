@@ -31,3 +31,5 @@ sources/
 /demo/library-map.html
 /next/retrieval.md
 /next/architecture.md
+!/next/api/eval/map_query.py
+!/next/api/eval/map-query-*.json

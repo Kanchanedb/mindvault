@@ -1,0 +1,34 @@
+{
+  "run_utc": "2026-12-17T16:25:07+00:00",
+  "minimum_similarity": 0.62,
+  "measurements": [
+    {
+      "indexed_items": 100,
+      "candidate_pairs": 4950,
+      "returned_edges": 450,
+      "first_ms": 14.67,
+      "warm_ms": [
+        17.73,
+        32.27,
+        26.96,
+        18.26,
+        24.28
+      ],
+      "median_warm_ms": 24.28
+    },
+    {
+      "indexed_items": 1000,
+      "candidate_pairs": 499500,
+      "returned_edges": 4500,
+      "first_ms": 1790.04,
+      "warm_ms": [
+        1084.12,
+        1107.72,
+        1015.18,
+        1072.3,
+        912.44
+      ],
+      "median_warm_ms": 1072.3
+    }
+  ]
+}

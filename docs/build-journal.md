@@ -20,6 +20,8 @@ A list of suggestions made it easy to miss a scheduled review. Home now shows on
 
 The [standalone map](https://github.com/Kanchanedb/mindvault/commit/f2cf78695ea3d0830f66290adda6457e834a5195) uses the same React component as the app. Its graph comes from the Python grouping function with four synthetic inputs. [Try the demo](../demo/README.md). Selecting Survey methods and raising the cutoff changes two connections to one, while both highlights stay available.
 
+**Where the map slows down.** With 1,000 fictional items the query considers 499,500 pairs. [The benchmark](evaluation-results.md#how-much-work-does-the-map-do) separates query time from the work of drawing the map. The next comparison should check both speed and missed edges.
+
 ## December 15, 2026
 
 **From finding to doing.** A useful answer needed to survive a handoff to an action. [Original citation numbers](case-study.md#23) now survive the handoff. [Completion and outcome](case-study.md#24) are separate. The database check demonstrates why this matters. Four reviews reuse two sources and create zero quick Applied marks.

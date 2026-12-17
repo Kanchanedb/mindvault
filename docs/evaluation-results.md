@@ -81,3 +81,16 @@ Each evaluation prints one JSON object with `expected`, `actual` and `passed`. A
 ### Recorded environment
 
 The December 17 run used Python 3.13.5, PostgreSQL 17.12, pg_pinecone 0.14.0, vector 1.0.0 and Ollama server 0.40.21. Model digest prefixes were `a80c4f17acd5` for `llama3.2:3b` and `0a109f422b47` for `nomic-embed-text`. Chat requests used temperature 0, seed 42 and an 8,192-token context. Tags can change over time. Compare model IDs with `ollama list` when investigating different results. Generated wording can vary across machines.
+
+## How much work does the map do?
+
+The [similarity query](../next/api/app/topics.py#L304-L323) considers each pair of indexed screenshots once. With ten times as many items, it considers about a hundred times as many pairs. I measured the SQL query and row fetch on December 17, 2026, using synthetic 768-dimensional vectors in groups of ten and a 0.62 cutoff.
+
+| Indexed items | Pairs considered | Edges returned | Median of five warm runs |
+|---:|---:|---:|---:|
+| 100 | 4,950 | 450 | 24.28 ms |
+| 1,000 | 499,500 | 4,500 | 1,072.30 ms |
+
+[Raw timings](../next/api/eval/map-query-2026-12-17.json) include the initial run separately. The local Docker environment had 10 logical CPUs and 7.75 GiB of memory. Timings exclude data creation, embedding generation, graph construction and browser rendering. Different hardware and score distributions will change them.
+
+Run `.venv/bin/python -m eval.map_query` from `next/api` with the [disposable test database](#checks-you-can-run) still running. The [benchmark](../next/api/eval/map_query.py) checks the edge count, with no time threshold. Before changing the query, compare a candidate optimization against the same edges to see if it drops a useful connection.
