@@ -12,7 +12,7 @@ See the [network launcher](../next/scripts/run-local-network.sh), [import handle
 
 ## Give image analysis a different job from OCR
 
-OCR can read “Simmer for 15 min” while missing what the photo shows. I added optional local image analysis to help organize screenshots with little readable text. A picture of a bowl of rice can suggest Recipes. It cannot establish the simmer time.
+OCR can read “Simmer for 15 min” while missing what the photo shows. I added optional local image analysis to help organize screenshots with little readable text. A picture of a bowl of rice can suggest Recipes and help the cook find it again. It cannot establish the simmer time.
 
 Appending generated descriptions to the OCR field would allow a visual guess to appear as quoted text. I kept the [two representations separate](architecture.md#where-vision-enters-the-pipeline). This limits what Ask can answer from a picture alone. It also lets the owner remove the visual analysis without losing the original text or notes.
 
@@ -22,7 +22,9 @@ Appending generated descriptions to the OCR field would allow a visual guess to 
 
 You might remember the word “simmer” or just the idea of a quick dinner. [Hybrid search](../next/api/app/services.py) ranks keyword and semantic matches separately, then combines their positions. That lets a title or tag contribute even when the screenshot uses different words.
 
-If the embedding service is unavailable, keyword search still works. A query that depends on a paraphrase may then miss the recipe.
+For [vision-assisted retrieval](case-study.md#27), I added one more ranking for analyzed images. It uses words in generated descriptions, topics and titles, plus similarity to a description embedding. An exact text hit takes precedence over a competing generated title. Losing the embedding service still leaves both kinds of words searchable.
+
+The [paired checks](evaluation-results.md#vision-assisted-retrieval) show what this costs. A paraphrase can miss a relevant image. A plausible but incorrect generated title can bring an unrelated screenshot into second place.
 
 ## Make each answer traceable
 

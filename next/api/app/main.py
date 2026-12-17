@@ -870,7 +870,20 @@ def ask_mindvault(request: AskQuestion):
                     "library_search": {"query": query, "count": count}, "sources": []}
         return {"answer": f"I couldn't find any matching screenshots for “{query}”.", "sources": []}
     matches = hybrid_search(question, limit=5) if question else []
-    return answer_from_library(question, matches)
+    # A generated description can locate an original, but must never enter
+    # the answer prompt, citation cards or downstream action drafts.
+    source_fields = {"id", "title", "original_name", "extracted_text", "why_saved", "goal_name", "goal_kind"}
+    evidence = [{key: value for key, value in item.items() if key in source_fields} for item in matches]
+    reply = answer_from_library(question, evidence)
+    if not reply.get("sources"):
+        previews = [
+            {"id": str(item["id"]), "title": item.get("title"), "original_name": item["original_name"],
+             "visual_match": item["visual_match"]}
+            for item in matches if item.get("visual_match")
+        ]
+        if previews:
+            reply["visual_matches"] = previews[:3]
+    return reply
 
 
 @app.get("/api/insight")

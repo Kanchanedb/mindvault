@@ -213,8 +213,8 @@ export function VisualContext({ api, assetId, onChanged }) {
       {visual.titles.length > 0 && <p><b>Possible titles</b> · {visual.titles.join(' · ')}</p>}
       {visual.topics.length > 0 && <p><b>Topics</b> · {visual.topics.join(' · ')}</p>}
       <p>Check names against the original. {visual.model} can misread posters. {result.indexed ? '' : 'Visual similarity is unavailable. Keyword matching still works.'}</p>
-    </> : <p>Read posters, diagrams and other images on your Mac to improve category suggestions.</p>}
-    <p>Saved separately from OCR and notes. Excluded from cited answers.</p>
+    </> : <p>Describe posters, diagrams and other images on your Mac.</p>}
+    <p>Visual clues help suggest categories and find screenshots in Search and Ask. MindVault keeps them separate from OCR and notes. Ask can cite saved text, notes and linked goals or projects.</p>
     <div className="category-buttons">
       <button type="button" className="quiet-button" disabled={busy || (!result && !error)}
         onClick={() => change('POST')}>{busy ? 'Working on your Mac…' : visual ? 'Analyze again' : 'Analyze image'}</button>

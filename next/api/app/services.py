@@ -13,6 +13,7 @@ from .config import (
 )
 from .database import connect
 from .passages import normalize_search_query
+from .visual_retrieval import blend_visual_results, visual_search
 
 # Similarity values are cosine similarities from the configured local embedding model.
 # Keep the cutoff conservative when keyword search already found exact text matches.
@@ -105,8 +106,7 @@ def keyword_search(query: str, limit: int = 8) -> list[dict]:
         """, (query, query, query, limit)).fetchall()
 
 
-def vector_search(query: str, limit: int = 8) -> list[dict]:
-    vector = embed(query)
+def vector_search(vector: list[float] | None, limit: int = 8) -> list[dict]:
     if vector is None:
         return []
     with connect() as connection:
@@ -163,13 +163,18 @@ def merge_search_results(keyword: list[dict], vector: list[dict], limit: int = 8
     )[:limit]
 
 
-def hybrid_search(query: str, limit: int = 8) -> list[dict]:
+def hybrid_search(query: str, limit: int = 8, *, include_visual: bool = True) -> list[dict]:
     """Return relevant matches after removing generic library-question wording."""
     search_query = normalize_search_query(query)
     candidate_limit = max(limit * 2, 10)
     keyword = keyword_search(search_query, candidate_limit)
-    vector = vector_search(search_query, candidate_limit)
-    return merge_search_results(keyword, vector, limit)
+    embedding = embed(search_query)
+    vector = vector_search(embedding, candidate_limit)
+    if not include_visual:
+        return merge_search_results(keyword, vector, limit)
+    visual = visual_search(search_query, embedding, candidate_limit)
+    text = merge_search_results(keyword, vector, len(keyword) + len(vector))
+    return blend_visual_results(text, visual, limit, RRF_RANK_CONSTANT)
 
 
 def proactive_connection() -> dict:

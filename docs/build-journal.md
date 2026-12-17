@@ -6,6 +6,12 @@ The public repository started with a [curated snapshot](https://github.com/Kanch
 
 ## December 17, 2026
 
+### Searching by what I remember seeing
+
+I could ask MindVault to describe a screenshot, but I could only find it through its text or a saved label. I added [visual retrieval](case-study.md#27) and tested the same 12 queries on four public images. The first version missed every visual-detail query. Asking the model for objects, colors and layout recovered all four on this set, including “arrows branching from a dark blue box.”
+
+One description got a chart count wrong. [The live answer replay](evaluation-results.md#vision-assisted-retrieval) shows how a useful search clue can stay out of a citation. The next check needs unseen diagrams, similar distractors and questions written by someone else.
+
 ### What can an image tell us?
 
 I revisited [the decision to add vision after OCR](case-study.md#16). On the same [public diagram](../assets/capabilities.png), OCR recovered the words while the image model recognized a four-panel workflow. A [new test](../next/api/tests/test_vision_evidence.py) checks that an invented time in a visual description stays out of the answer even when the description helps categorize the screenshot. [See the result and limits](evaluation-results.md#what-do-ocr-and-vision-each-see).

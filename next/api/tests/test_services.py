@@ -12,10 +12,14 @@ class SearchTests(unittest.TestCase):
 
     def test_hybrid_search_uses_normalized_subject_for_keyword_and_semantic_retrieval(self):
         with patch.object(services, "keyword_search", return_value=[]) as keyword, \
+             patch.object(services, "embed", return_value=[1.0]) as embed, \
+             patch.object(services, "visual_search", return_value=[]) as visual, \
              patch.object(services, "vector_search", return_value=[]) as vector:
             services.hybrid_search("What recipes did I save?", limit=5)
         keyword.assert_called_once_with("recipes", 10)
-        vector.assert_called_once_with("recipes", 10)
+        embed.assert_called_once_with("recipes")
+        vector.assert_called_once_with([1.0], 10)
+        visual.assert_called_once_with("recipes", [1.0], 10)
 
     def test_keyword_and_semantic_search_are_fused_with_semantics_slightly_favored(self):
         keyword = [

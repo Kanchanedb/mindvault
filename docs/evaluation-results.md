@@ -1,5 +1,9 @@
 # What the checks show
 
+[Vision-assisted retrieval](#vision-assisted-retrieval) · [Three live Ask replies](#where-the-answer-came-from) · [Repeat the evaluations](#checks-you-can-run)
+
+## Earlier checks on text, feedback and actions
+
 On **December 17, 2026**, I replayed three checks against the [application code at 3978462](https://github.com/Kanchanedb/mindvault/tree/397846240146f31bc06d00d067c3d0168e190bc6/next/api/app). All inputs are fictional. The [dated results](../next/api/eval/results-2026-12-17.json) include the expected and measured counts, every shortlist, each question, the returned answer and its supporting excerpt.
 
 | Question | Measured result | Inspect the inputs and scoring |
@@ -9,6 +13,49 @@ On **December 17, 2026**, I replayed three checks against the [application code 
 | Does reusing a screenshot inflate the source count? | 4 reviews, 2 distinct sources, 0 quick Applied marks | [Action scenario](../next/api/eval/action_workflow.py) |
 
 [Run the checks](#checks-you-can-run) · [Design decisions](design-decisions.md) · [Product journey](product-journey.md)
+
+## Vision-assisted retrieval
+
+**Can a visual clue recover a screenshot that text search misses?** On December 17, 2026, I imported four public illustrations under neutral filenames into a temporary library. I used Tesseract, local Qwen3-VL 4B and `nomic-embed-text`. For each query I checked whether the intended original ranked first. The text baseline includes the existing keyword and semantic search. Both modes saw the same saved text and metadata.
+
+| Kind of query | Text alone | Original visual descriptions | Revised visual descriptions |
+|---|---:|---:|---:|
+| Printed words, such as “meal prep” | 3/4 | 4/4 | 4/4 |
+| Diagram concept, such as “system architecture diagram” | 0/4 | 2/4 | 2/4 |
+| Appearance, such as “arrows branching from a dark blue box” | 0/4 | 0/4 | 4/4 |
+| **Correct first result** | **3/12** | **6/12** | **10/12** |
+
+[Inspect the input images](../assets/) · [Run the comparison](../next/api/eval/vision_smoke.py) · [Original prompt and results](../next/api/eval/vision-smoke-2026-12-17-original.json) · [Revised prompt and results](../next/api/eval/vision-smoke-2026-12-17.json)
+
+The first descriptions often omitted appearance. After seeing those misses I asked for distinctive objects, colors and spatial relationships. I kept the same 12 queries, then repeated the original prompt with the same checked embedding per query and reproduced the original rankings. **This is a development set.** The revised prompt has seen feedback from it. Each image appears in three searches. All ten successful targets matched visual words, so this run alone cannot establish a benefit from the visual vector.
+
+Two concept searches returned nothing — “comparison chart of performance improvement” and “seven stage illustrated cooking example.” For “two rows of blue blocks,” the intended chart came first and an unrelated recipe illustration came second. Results on a larger, unseen collection and search latency remain open questions.
+
+### Where the answer came from
+
+I [replayed the saved OCR and descriptions](../next/api/eval/vision_answers.py) with live local embeddings and `llama3.2:3b`. The [three replies and their sources](../next/api/eval/vision-answers-2026-12-17.json) let you trace the retrieval and answer separately.
+
+| Question | Retrieved original | What Ask returned |
+|---|---|---|
+| Which database appears in the system architecture diagram? | [Architecture](../assets/architecture.png), missed by text alone | “PostgreSQL 17 [1]” from OCR |
+| What is the monthly cost in the system architecture diagram? | The same diagram | No supported cost. Original offered without a citation. |
+| How many white squares are in the two rows of blue blocks? | [Feedback chart](../assets/evaluation-summary.png) | No count cited. The generated description claimed a white square in each row. Only the first row has one. |
+
+A match gives Ask a candidate. Only saved text, notes or linked goals and projects can provide factual evidence. The [answer checks](../next/api/tests/test_visual_retrieval.py) also cover a conflicting time, uncited previews and the information passed to chat. The existing [13-question Ask suite](../next/api/eval/ask_quality.py) still returned eight supported answers and five abstentions on invented text.
+
+### What the separate visual embedding added
+
+The [paired benchmark](../next/api/eval/vision_retrieval.py) uses eight invented records with known descriptions. It isolates retrieval from image recognition. There are nine positive queries and three queries with no relevant screenshot. The [per-query report](../next/api/eval/vision-retrieval-2026-12-17.json) includes both rankings, target cosine values, removal checks and simulated chat tests.
+
+| Mode | Text alone, first | With visual retrieval, first | Meaning of the result |
+|---|---:|---:|---|
+| Query embeddings unavailable | 3/9 | 6/9 | Stored words recover three literal descriptions |
+| Live local embeddings | 3/9 | 7/9 | “monthly precipitation histogram” retrieves the rainfall chart by similarity |
+| Fixed vectors in CI | 3/9 | 9/9 | Synonyms deliberately share vectors to test the ranking logic |
+
+In the live run, all three text controls kept first place. No absent query returned a result. An invented wrong title appeared second behind the correct OCR hit. The 0.70 cutoff missed “microservices talking to each other” (0.5261) and “coastal beacon above rocks” (0.6683). Lowering it enough to recover the former would also accept an unrelated aircraft diagram query (0.5703). These data do not establish an optimal cutoff.
+
+Review [the decision](case-study.md#27), [ranking rules](architecture.md#how-visual-clues-affect-ranking) or [repeat the checks](#checks-you-can-run).
 
 ## Did feedback improve the shortlist?
 
@@ -46,7 +93,7 @@ python3 -m venv .venv
 .venv/bin/python -m eval.recommendation_quality
 ```
 
-For the action and Ask checks, start a **disposable** Docker container on a free loopback port. Stay in `next/api`. The [fixture helper](../next/api/eval/common.py) creates a new database per run and drops it on exit. It requires a dedicated test server with permission to create databases. The application library and its credentials are unnecessary.
+For the action, Ask and vision checks, start a **disposable** Docker container on a free loopback port. Stay in `next/api`. The [fixture helper](../next/api/eval/common.py) creates a new database per run and drops it on exit. It requires a dedicated test server with permission to create databases. The application library and its credentials are unnecessary.
 
 ```sh
 docker run --rm -d --name mindvault-eval -p 127.0.0.1:55438:5432 \
@@ -59,6 +106,7 @@ Wait for `pg_isready` to report “accepting connections” before continuing. R
 ```sh
 export MINDVAULT_EVAL_DATABASE_URL=postgresql://postgres:fixture-only@127.0.0.1:55438/postgres
 .venv/bin/python -m eval.action_workflow
+.venv/bin/python -m eval.vision_retrieval
 ```
 
 Ask additionally requires a local Ollama server at `127.0.0.1:11434`. With Ollama running, install the two models and run the questions.
@@ -69,6 +117,20 @@ ollama pull nomic-embed-text
 .venv/bin/python -m eval.ask_quality
 ```
 
+To repeat the embedding comparison and replay the three Ask questions against the recorded OCR and descriptions, keep the test database running.
+
+```sh
+.venv/bin/python -m eval.vision_retrieval --live
+.venv/bin/python -m eval.vision_answers
+```
+
+To start from the four public PNGs, install Tesseract and [local vision](../next/README.md#local-vision). The smoke test uses temporary storage. Each run prints the prompt, extracted text, descriptions, model identifiers and rankings. Model outputs may vary. This comparison reports observations without enforcing a target score.
+
+```sh
+.venv/bin/python -m eval.vision_smoke --original-prompt
+.venv/bin/python -m eval.vision_smoke
+```
+
 Stop the test container when finished, including after a failed check.
 
 ```sh
@@ -76,7 +138,7 @@ docker stop mindvault-eval
 unset MINDVAULT_EVAL_DATABASE_URL
 ```
 
-Each evaluation prints one JSON object with `expected`, `actual` and `passed`. A mismatch or setup failure returns a nonzero exit status. Compare the objects with the [three saved runs](../next/api/eval/results-2026-12-17.json). The run time will differ. For the broader test suite and web build, follow the [test instructions](../next/README.md#tests-and-build).
+Each of the original three evaluations prints one JSON object with `expected`, `actual` and `passed`. A mismatch or setup failure returns a nonzero exit status. Compare the objects with the [three saved runs](../next/api/eval/results-2026-12-17.json). The run time will differ. For the broader test suite and web build, follow the [test instructions](../next/README.md#tests-and-build).
 
 ### Recorded environment
 

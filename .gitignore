@@ -33,3 +33,9 @@ sources/
 /next/architecture.md
 !/next/api/eval/map_query.py
 !/next/api/eval/map-query-*.json
+!/next/api/eval/vision_retrieval.py
+!/next/api/eval/vision-retrieval-*.json
+!/next/api/eval/vision_smoke.py
+!/next/api/eval/vision-smoke-*.json
+!/next/api/eval/vision_answers.py
+!/next/api/eval/vision-answers-*.json

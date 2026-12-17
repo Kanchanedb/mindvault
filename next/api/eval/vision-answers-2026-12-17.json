@@ -1,0 +1,72 @@
+{
+  "suite": "vision_answers",
+  "run_utc": "2026-12-17T17:04:41+00:00",
+  "inputs": "vision-smoke-2026-12-17.json",
+  "chat": "llama3.2:3b",
+  "embeddings": "nomic-embed-text",
+  "passed": true,
+  "cases": [
+    {
+      "question": "Which database appears in the system architecture diagram?",
+      "target": "architecture.png",
+      "expected_ocr_term": "PostgreSQL",
+      "text_only": [],
+      "assisted": [
+        {
+          "file": "architecture.png",
+          "visual": "terms"
+        }
+      ],
+      "reply": "PostgreSQL 17 [1]",
+      "citations": [
+        {
+          "file": "architecture.png",
+          "excerpt": "| PostgreSQL 17"
+        }
+      ],
+      "uncited": [],
+      "retrieved_visually": true,
+      "answer_passed": true
+    },
+    {
+      "question": "What is the monthly cost in the system architecture diagram?",
+      "target": "architecture.png",
+      "expected_ocr_term": null,
+      "text_only": [],
+      "assisted": [
+        {
+          "file": "architecture.png",
+          "visual": "terms"
+        }
+      ],
+      "reply": "I couldn't find a passage in your saved material that answers this question.",
+      "citations": [],
+      "uncited": [
+        "architecture.png"
+      ],
+      "retrieved_visually": true,
+      "answer_passed": true
+    },
+    {
+      "question": "How many white squares are in the two rows of blue blocks?",
+      "target": "evaluation-summary.png",
+      "expected_ocr_term": null,
+      "text_only": [
+        "evaluation-summary.png"
+      ],
+      "assisted": [
+        {
+          "file": "evaluation-summary.png",
+          "visual": "terms"
+        }
+      ],
+      "reply": "I couldn't find a passage in your saved material that answers this question.",
+      "citations": [],
+      "uncited": [
+        "evaluation-summary.png"
+      ],
+      "retrieved_visually": true,
+      "answer_passed": true
+    }
+  ]
+}

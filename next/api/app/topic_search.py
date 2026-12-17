@@ -50,6 +50,7 @@ def screenshot_query(question):
     patterns = (
         rf"(?:{command}|which|what){scope}screenshots (?:are )?(?:related to|about|on|for) (?:the topic (?:of )?)?(.+)",
         rf"{command}{scope}(.+) screenshots",
+        rf"{command}{scope}((?:[\w'-]+ ){{0,6}}(?:diagrams?|charts?|photos?|pictures?|images?)(?: (?:with|of|showing) .+)?)",
     )
     for pattern in patterns:
         match = re.fullmatch(pattern, text, re.I)

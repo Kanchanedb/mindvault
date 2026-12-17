@@ -1,0 +1,805 @@
+{
+  "suite": "vision_retrieval",
+  "run_utc": "2026-12-17T17:02:20+00:00",
+  "passed": true,
+  "documents": 8,
+  "visual_cutoff": 0.7,
+  "live_model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "scope": "Synthetic descriptions, OCR and notes. Stubbed chat. No images, OCR engine or vision model.",
+  "modes": "Fixture vectors encode synonyms explicitly. Offline disables query embeddings. Live uses local text embeddings.",
+  "metrics": "One target per positive query. Wrong-first excludes empty lists. Off-target counts all other positive-query hits. Unwanted counts all absent-query hits. Regressions are target rank drops.",
+  "runs": [
+    {
+      "mode": "fixture",
+      "passed": true,
+      "checks": {
+        "unique_hits": true,
+        "baseline_excludes_visual": true,
+        "citation": true,
+        "abstention": true,
+        "prompt": true,
+        "browse": true,
+        "removal": true,
+        "expected_hits": true,
+        "expected_baseline": true,
+        "no_unwanted_hits": true,
+        "no_regressions": true,
+        "cutoff": true
+      },
+      "baseline": {
+        "by_group": {
+          "literal": {
+            "n": 3,
+            "hit_at_1": 0,
+            "hit_at_5": 0
+          },
+          "paraphrase": {
+            "n": 3,
+            "hit_at_1": 0,
+            "hit_at_5": 0
+          },
+          "text": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "all": {
+            "n": 9,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          }
+        },
+        "wrong_first": 0,
+        "off_target_at_5": 0,
+        "absent_queries_with_results": 0,
+        "absent_queries": 3,
+        "unwanted_hits": 0
+      },
+      "assisted": {
+        "by_group": {
+          "literal": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "paraphrase": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "text": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "all": {
+            "n": 9,
+            "hit_at_1": 9,
+            "hit_at_5": 9
+          }
+        },
+        "wrong_first": 0,
+        "off_target_at_5": 1,
+        "absent_queries_with_results": 0,
+        "absent_queries": 3,
+        "unwanted_hits": 0
+      },
+      "regressions": [],
+      "ask": {
+        "cited_ocr": true,
+        "answer": "Retries stop after thirty seconds. [1]",
+        "visual_only_answer": "I couldn't find a passage in your saved material that answers this question.",
+        "visual_only_leads": [
+          "weather"
+        ],
+        "browse": {
+          "query": "architecture diagram with three interconnected services",
+          "count": 1
+        },
+        "browse_found": true,
+        "abstained": true,
+        "visual_details_excluded": true
+      },
+      "removal": {
+        "visual_query": [],
+        "ocr_query": [
+          {
+            "id": "diagram",
+            "match_type": "exact"
+          }
+        ]
+      },
+      "cutoff": [
+        {
+          "cosine": 0.699,
+          "hits": []
+        },
+        {
+          "cosine": 0.701,
+          "hits": [
+            {
+              "id": "diagram",
+              "match_type": "visual",
+              "visual": "similarity"
+            }
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "group": "literal",
+          "query": "diagram with three interconnected services",
+          "target": "diagram",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "diagram",
+              "match_type": "visual",
+              "visual": "both"
+            }
+          ]
+        },
+        {
+          "group": "literal",
+          "query": "orange rainfall bar chart",
+          "target": "weather",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "weather",
+              "match_type": "visual",
+              "visual": "both"
+            }
+          ]
+        },
+        {
+          "group": "literal",
+          "query": "red lighthouse on a cliff",
+          "target": "coast",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "coast",
+              "match_type": "visual",
+              "visual": "both"
+            }
+          ]
+        },
+        {
+          "group": "paraphrase",
+          "query": "microservices talking to each other",
+          "target": "diagram",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "diagram",
+              "match_type": "visual",
+              "visual": "similarity"
+            }
+          ]
+        },
+        {
+          "group": "paraphrase",
+          "query": "monthly precipitation histogram",
+          "target": "weather",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "weather",
+              "match_type": "visual",
+              "visual": "similarity"
+            }
+          ]
+        },
+        {
+          "group": "paraphrase",
+          "query": "coastal beacon above rocks",
+          "target": "coast",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "coast",
+              "match_type": "visual",
+              "visual": "similarity"
+            }
+          ]
+        },
+        {
+          "group": "text",
+          "query": "release code KX47",
+          "target": "release",
+          "baseline": [
+            {
+              "id": "release",
+              "match_type": "exact"
+            }
+          ],
+          "assisted": [
+            {
+              "id": "release",
+              "match_type": "exact"
+            }
+          ]
+        },
+        {
+          "group": "text",
+          "query": "Equinox workshop",
+          "target": "agenda",
+          "baseline": [
+            {
+              "id": "agenda",
+              "match_type": "exact"
+            }
+          ],
+          "assisted": [
+            {
+              "id": "agenda",
+              "match_type": "exact"
+            },
+            {
+              "id": "book",
+              "match_type": "visual",
+              "visual": "terms"
+            }
+          ]
+        },
+        {
+          "group": "text",
+          "query": "rooftop gardening",
+          "target": "note",
+          "baseline": [
+            {
+              "id": "note",
+              "match_type": "exact"
+            }
+          ],
+          "assisted": [
+            {
+              "id": "note",
+              "match_type": "exact"
+            }
+          ]
+        },
+        {
+          "group": "absent",
+          "query": "passport expiry date",
+          "target": null,
+          "baseline": [],
+          "assisted": []
+        },
+        {
+          "group": "absent",
+          "query": "orange sunset portrait",
+          "target": null,
+          "baseline": [],
+          "assisted": []
+        },
+        {
+          "group": "absent",
+          "query": "aircraft wiring diagram",
+          "target": null,
+          "baseline": [],
+          "assisted": []
+        }
+      ]
+    },
+    {
+      "mode": "offline",
+      "passed": true,
+      "checks": {
+        "unique_hits": true,
+        "baseline_excludes_visual": true,
+        "citation": true,
+        "abstention": true,
+        "prompt": true,
+        "browse": true,
+        "removal": true,
+        "expected_hits": true,
+        "expected_baseline": true,
+        "no_unwanted_hits": true,
+        "no_regressions": true
+      },
+      "baseline": {
+        "by_group": {
+          "literal": {
+            "n": 3,
+            "hit_at_1": 0,
+            "hit_at_5": 0
+          },
+          "paraphrase": {
+            "n": 3,
+            "hit_at_1": 0,
+            "hit_at_5": 0
+          },
+          "text": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "all": {
+            "n": 9,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          }
+        },
+        "wrong_first": 0,
+        "off_target_at_5": 0,
+        "absent_queries_with_results": 0,
+        "absent_queries": 3,
+        "unwanted_hits": 0
+      },
+      "assisted": {
+        "by_group": {
+          "literal": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "paraphrase": {
+            "n": 3,
+            "hit_at_1": 0,
+            "hit_at_5": 0
+          },
+          "text": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "all": {
+            "n": 9,
+            "hit_at_1": 6,
+            "hit_at_5": 6
+          }
+        },
+        "wrong_first": 0,
+        "off_target_at_5": 1,
+        "absent_queries_with_results": 0,
+        "absent_queries": 3,
+        "unwanted_hits": 0
+      },
+      "regressions": [],
+      "ask": {
+        "cited_ocr": true,
+        "answer": "Retries stop after thirty seconds. [1]",
+        "visual_only_answer": "I couldn't find a passage in your saved material that answers this question.",
+        "visual_only_leads": [
+          "weather"
+        ],
+        "browse": {
+          "query": "architecture diagram with three interconnected services",
+          "count": 1
+        },
+        "browse_found": true,
+        "abstained": true,
+        "visual_details_excluded": true
+      },
+      "removal": {
+        "visual_query": [],
+        "ocr_query": [
+          {
+            "id": "diagram",
+            "match_type": "exact"
+          }
+        ]
+      },
+      "cutoff": null,
+      "cases": [
+        {
+          "group": "literal",
+          "query": "diagram with three interconnected services",
+          "target": "diagram",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "diagram",
+              "match_type": "visual",
+              "visual": "terms"
+            }
+          ]
+        },
+        {
+          "group": "literal",
+          "query": "orange rainfall bar chart",
+          "target": "weather",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "weather",
+              "match_type": "visual",
+              "visual": "terms"
+            }
+          ]
+        },
+        {
+          "group": "literal",
+          "query": "red lighthouse on a cliff",
+          "target": "coast",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "coast",
+              "match_type": "visual",
+              "visual": "terms"
+            }
+          ]
+        },
+        {
+          "group": "paraphrase",
+          "query": "microservices talking to each other",
+          "target": "diagram",
+          "baseline": [],
+          "assisted": []
+        },
+        {
+          "group": "paraphrase",
+          "query": "monthly precipitation histogram",
+          "target": "weather",
+          "baseline": [],
+          "assisted": []
+        },
+        {
+          "group": "paraphrase",
+          "query": "coastal beacon above rocks",
+          "target": "coast",
+          "baseline": [],
+          "assisted": []
+        },
+        {
+          "group": "text",
+          "query": "release code KX47",
+          "target": "release",
+          "baseline": [
+            {
+              "id": "release",
+              "match_type": "exact"
+            }
+          ],
+          "assisted": [
+            {
+              "id": "release",
+              "match_type": "exact"
+            }
+          ]
+        },
+        {
+          "group": "text",
+          "query": "Equinox workshop",
+          "target": "agenda",
+          "baseline": [
+            {
+              "id": "agenda",
+              "match_type": "exact"
+            }
+          ],
+          "assisted": [
+            {
+              "id": "agenda",
+              "match_type": "exact"
+            },
+            {
+              "id": "book",
+              "match_type": "visual",
+              "visual": "terms"
+            }
+          ]
+        },
+        {
+          "group": "text",
+          "query": "rooftop gardening",
+          "target": "note",
+          "baseline": [
+            {
+              "id": "note",
+              "match_type": "exact"
+            }
+          ],
+          "assisted": [
+            {
+              "id": "note",
+              "match_type": "exact"
+            }
+          ]
+        },
+        {
+          "group": "absent",
+          "query": "passport expiry date",
+          "target": null,
+          "baseline": [],
+          "assisted": []
+        },
+        {
+          "group": "absent",
+          "query": "orange sunset portrait",
+          "target": null,
+          "baseline": [],
+          "assisted": []
+        },
+        {
+          "group": "absent",
+          "query": "aircraft wiring diagram",
+          "target": null,
+          "baseline": [],
+          "assisted": []
+        }
+      ]
+    },
+    {
+      "mode": "nomic-embed-text",
+      "passed": true,
+      "checks": {
+        "unique_hits": true,
+        "baseline_excludes_visual": true,
+        "citation": true,
+        "abstention": true,
+        "prompt": true,
+        "browse": true,
+        "removal": true
+      },
+      "baseline": {
+        "by_group": {
+          "literal": {
+            "n": 3,
+            "hit_at_1": 0,
+            "hit_at_5": 0
+          },
+          "paraphrase": {
+            "n": 3,
+            "hit_at_1": 0,
+            "hit_at_5": 0
+          },
+          "text": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "all": {
+            "n": 9,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          }
+        },
+        "wrong_first": 0,
+        "off_target_at_5": 0,
+        "absent_queries_with_results": 0,
+        "absent_queries": 3,
+        "unwanted_hits": 0
+      },
+      "assisted": {
+        "by_group": {
+          "literal": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "paraphrase": {
+            "n": 3,
+            "hit_at_1": 1,
+            "hit_at_5": 1
+          },
+          "text": {
+            "n": 3,
+            "hit_at_1": 3,
+            "hit_at_5": 3
+          },
+          "all": {
+            "n": 9,
+            "hit_at_1": 7,
+            "hit_at_5": 7
+          }
+        },
+        "wrong_first": 0,
+        "off_target_at_5": 1,
+        "absent_queries_with_results": 0,
+        "absent_queries": 3,
+        "unwanted_hits": 0
+      },
+      "regressions": [],
+      "ask": {
+        "cited_ocr": true,
+        "answer": "Retries stop after thirty seconds. [1]",
+        "visual_only_answer": "I couldn't find a passage in your saved material that answers this question.",
+        "visual_only_leads": [
+          "weather"
+        ],
+        "browse": {
+          "query": "architecture diagram with three interconnected services",
+          "count": 1
+        },
+        "browse_found": true,
+        "abstained": true,
+        "visual_details_excluded": true
+      },
+      "removal": {
+        "visual_query": [],
+        "ocr_query": [
+          {
+            "id": "diagram",
+            "match_type": "exact"
+          }
+        ]
+      },
+      "cutoff": null,
+      "cases": [
+        {
+          "group": "literal",
+          "query": "diagram with three interconnected services",
+          "target": "diagram",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "diagram",
+              "match_type": "visual",
+              "visual": "both"
+            }
+          ],
+          "nearest_and_target_visual_cosines": {
+            "diagram": 0.8127
+          }
+        },
+        {
+          "group": "literal",
+          "query": "orange rainfall bar chart",
+          "target": "weather",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "weather",
+              "match_type": "visual",
+              "visual": "both"
+            }
+          ],
+          "nearest_and_target_visual_cosines": {
+            "weather": 0.8547
+          }
+        },
+        {
+          "group": "literal",
+          "query": "red lighthouse on a cliff",
+          "target": "coast",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "coast",
+              "match_type": "visual",
+              "visual": "both"
+            }
+          ],
+          "nearest_and_target_visual_cosines": {
+            "coast": 0.7858
+          }
+        },
+        {
+          "group": "paraphrase",
+          "query": "microservices talking to each other",
+          "target": "diagram",
+          "baseline": [],
+          "assisted": [],
+          "nearest_and_target_visual_cosines": {
+            "diagram": 0.5261
+          }
+        },
+        {
+          "group": "paraphrase",
+          "query": "monthly precipitation histogram",
+          "target": "weather",
+          "baseline": [],
+          "assisted": [
+            {
+              "id": "weather",
+              "match_type": "visual",
+              "visual": "similarity"
+            }
+          ],
+          "nearest_and_target_visual_cosines": {
+            "weather": 0.7569
+          }
+        },
+        {
+          "group": "paraphrase",
+          "query": "coastal beacon above rocks",
+          "target": "coast",
+          "baseline": [],
+          "assisted": [],
+          "nearest_and_target_visual_cosines": {
+            "coast": 0.6683
+          }
+        },
+        {
+          "group": "text",
+          "query": "release code KX47",
+          "target": "release",
+          "baseline": [
+            {
+              "id": "release",
+              "match_type": "exact"
+            }
+          ],
+          "assisted": [
+            {
+              "id": "release",
+              "match_type": "exact"
+            }
+          ],
+          "nearest_and_target_visual_cosines": {
+            "weather": 0.4139
+          }
+        },
+        {
+          "group": "text",
+          "query": "Equinox workshop",
+          "target": "agenda",
+          "baseline": [
+            {
+              "id": "agenda",
+              "match_type": "exact"
+            }
+          ],
+          "assisted": [
+            {
+              "id": "agenda",
+              "match_type": "exact"
+            },
+            {
+              "id": "book",
+              "match_type": "visual",
+              "visual": "terms"
+            }
+          ],
+          "nearest_and_target_visual_cosines": {
+            "train": 0.4472
+          }
+        },
+        {
+          "group": "text",
+          "query": "rooftop gardening",
+          "target": "note",
+          "baseline": [
+            {
+              "id": "note",
+              "match_type": "exact"
+            }
+          ],
+          "assisted": [
+            {
+              "id": "note",
+              "match_type": "exact"
+            }
+          ],
+          "nearest_and_target_visual_cosines": {
+            "weather": 0.4401
+          }
+        },
+        {
+          "group": "absent",
+          "query": "passport expiry date",
+          "target": null,
+          "baseline": [],
+          "assisted": [],
+          "nearest_and_target_visual_cosines": {
+            "weather": 0.4011
+          }
+        },
+        {
+          "group": "absent",
+          "query": "orange sunset portrait",
+          "target": null,
+          "baseline": [],
+          "assisted": [],
+          "nearest_and_target_visual_cosines": {
+            "coast": 0.4989
+          }
+        },
+        {
+          "group": "absent",
+          "query": "aircraft wiring diagram",
+          "target": null,
+          "baseline": [],
+          "assisted": [],
+          "nearest_and_target_visual_cosines": {
+            "diagram": 0.5703
+          }
+        }
+      ]
+    }
+  ]
+}

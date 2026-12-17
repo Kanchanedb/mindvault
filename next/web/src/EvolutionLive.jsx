@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import EvolutionArt from './EvolutionArt'
 import { UseIdea } from './Actions'
+import { PossibleImages, VisualMatch } from './VisualMatch'
 import './EvolutionLive.css'
 
 const nameOf = item => item.title || item.original_name || item.filename || 'Untitled screenshot'
@@ -15,12 +16,13 @@ function neighborsOf(graph, id) {
 }
 
 function matchLabel(item) {
+  if (item.match_type === 'visual') return 'Visual match'
   const topic = item.topic_match
-  if (topic) return topic.kind[0].toUpperCase() + topic.kind.slice(1)
-  return [
+  const text = topic ? topic.kind[0].toUpperCase() + topic.kind.slice(1) : [
     item.keyword_rank && 'Words #' + item.keyword_rank,
     item.semantic_rank && 'Meaning #' + item.semantic_rank,
-  ].filter(Boolean).join(' · ') || item.category
+  ].filter(Boolean).join(' · ')
+  return [text, item.visual_match && 'Visual match'].filter(Boolean).join(' · ') || item.category
 }
 
 function Connections({ graph, item, onOpen, mapError }) {
@@ -42,7 +44,7 @@ function Connections({ graph, item, onOpen, mapError }) {
   </>
 }
 
-function SearchTrace({ result, graph, onOpen, onBrowse, mapError }) {
+export function SearchTrace({ result, graph, onOpen, onBrowse, mapError }) {
   const [selected, setSelected] = useState(0)
   const { page, term, category, unfiltered } = result
   const item = page.items[selected]
@@ -60,7 +62,7 @@ function SearchTrace({ result, graph, onOpen, onBrowse, mapError }) {
         <section>
           <h3>1 · {topic ? 'Topic matches' : term ? 'Search results' : 'Recent saves'}</h3>
           <p>{topic ? 'Direct mentions, related text and map connections.' : term
-            ? 'Rank by words and meaning, then apply the category filter.'
+            ? 'Search words, meaning and saved visual clues, then filter by category.'
             : 'Choose an original to follow through the library.'}</p>
           <ol className="trace-hits">
             {page.items.slice(0, 5).map((hit, i) =>
@@ -71,7 +73,7 @@ function SearchTrace({ result, graph, onOpen, onBrowse, mapError }) {
           {page.total_count > 5 && <small>Showing the first 5 of {page.total_count}.</small>}
         </section>
         <section>
-          <h3>2 · Read the source</h3>
+          <h3>2 · Check the original</h3>
           <button className="trace-original" onClick={() => onOpen({ ...item, title: nameOf(item) })}>
             <img src={`/api/assets/${item.id}/image`} alt="" />
             <span>Open original ↗</span>
@@ -79,8 +81,9 @@ function SearchTrace({ result, graph, onOpen, onBrowse, mapError }) {
           <p><strong>{item.category}</strong>{item.goal_name && ' · ' + item.goal_name}</p>
           <blockquote>{topic?.excerpt || item.extracted_text?.trim().slice(0, 220) || 'No readable text saved.'}
             {!topic?.excerpt && item.extracted_text?.trim().length > 220 && '…'}</blockquote>
+          <VisualMatch match={item.visual_match} />
           {topic && <small>{topic.reason} {topic.via?.title}</small>}
-          {item.semantic_score != null && <small>Query similarity · {item.semantic_score.toFixed(2)}</small>}
+          {item.match_type !== 'visual' && item.semantic_score != null && <small>Query similarity · {item.semantic_score.toFixed(2)}</small>}
           <UseIdea sources={[item]} goalId={item.goal_id} />
         </section>
         <section>
@@ -91,24 +94,25 @@ function SearchTrace({ result, graph, onOpen, onBrowse, mapError }) {
   </>
 }
 
-function AnswerTrace({ result, onOpen, onBrowse }) {
-  const { answer, sources, library_search: search } = result.reply
+export function AnswerTrace({ result, onOpen, onBrowse }) {
+  const { answer, sources, library_search: search, visual_matches } = result.reply
   return <div className="trace-flow trace-answer">
     <section>
       <h3>1 · Your question</h3>
       <p>{result.term}</p>
       <EvolutionArt kind="search" />
-      <small>Ask searches the whole library. For a fact, it looks at up to five matches and selects passages at question time.</small>
+      <small>Ask can use visual clues to find screenshots. It checks saved text, notes and linked goals or projects for supporting passages.</small>
     </section>
     <section>
-      <h3>2 · {search ? 'Browse request' : 'Cited passages'}</h3>
+      <h3>2 · {search ? 'Browse request' : sources.length ? 'Cited passages' : 'No cited passages'}</h3>
       {search ? <button className="link-button" onClick={() => onBrowse(search.query, 'all')}>
         View {search.count} in My library →
       </button> : sources.length ? sources.map((source, i) =>
         <button className="trace-source" key={source.id} onClick={() => onOpen({ ...source, title: nameOf(source) })}>
           <strong>[{source.citation_number ?? i + 1}] {nameOf(source)} ↗</strong>
           <span>{source.excerpt}</span>
-        </button>) : <p>MindVault returned no citations for this question.</p>}
+        </button>) : visual_matches?.length ? <PossibleImages matches={visual_matches} onOpen={onOpen} />
+          : <p>MindVault returned no citations for this question.</p>}
     </section>
     <section>
       <h3>3 · MindVault’s reply</h3>
@@ -180,7 +184,7 @@ function LibraryQuery({ api, askLibrary, categories, graph, mapError, refreshGra
 
   return <>
     <p>{asking ? 'Ask your whole library a question, then open the sources behind the reply.'
-      : 'Pick a result to see the text MindVault read and the screenshots it connects to.'}</p>
+      : 'Pick a result to check its text, visual clues and connections.'}</p>
     <form onSubmit={event => { event.preventDefault(); run(input.trim()) }}>
       <input aria-label={asking ? 'Question for your library' : 'Search your library'} autoComplete="off"
         maxLength={asking ? 2000 : 300} placeholder={asking ? 'How long should the rice simmer?' : 'Try FDE, a recipe or a phrase…'}

@@ -134,7 +134,10 @@ For posters, charts and other images with little readable text, install [Qwen3-V
 
 - **New uploads.** Choose **Add screenshots → Use local vision for these images**. Leave the tab open while each new image is processed. This option resets for each batch. Duplicates are skipped. A vision failure leaves the uploaded original and OCR available.
 - **Existing screenshots.** In **My library**, open **Review screenshot** or **Edit details**, then **Analyze image**. This refreshes category suggestions without moving the screenshot. **Analyze again** replaces the previous result on success. **Remove visual context** clears the description, topics, possible titles and their separate vector.
-- **Check the original.** A collage or stylized lettering can lead to missing or invented titles. Visual clues help match categories, discover new ones and draft category rules. Saved categories can help keyword search. The generated description, topics and possible titles stay out of the text index, notes and cited answers. [Trace the retrieval path](../docs/architecture.md#where-vision-enters-the-pipeline). Correct OCR yourself for text you want to search or cite.
+- **Search by appearance.** Try “architecture diagram with three interconnected services” in **My library**, or ask “Show me the architecture diagram with three interconnected services.” A **Visual match** shows the generated clues that helped find the original. Stored descriptions, topics and possible titles are searchable even if Ollama is offline.
+- **Check the original.** A generated title, color or count can be wrong. Ask can use the match to find a source. Factual citations still need saved text, a note or a linked goal or project. When there is no citation, **Possible images · Uncited** can offer up to three originals to inspect. [Trace the retrieval path](../docs/architecture.md#where-vision-enters-the-pipeline).
+
+Existing analyses work immediately. To get a fresh description that asks about objects, colors and layout, choose **Analyze again** on that image. Removing the analysis stops visual matches on subsequent searches. Saved categories and text remain searchable.
 
 **Reanalyze library** uses any saved visual context. It never sends every image through the vision model. No model download is needed for regular OCR or text-based category matching.
 

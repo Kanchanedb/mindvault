@@ -2,7 +2,7 @@
 
 “How long did that recipe say to simmer the rice? And did it work last time?” The first question needs the original screenshot. The second needs a record of what happened in the kitchen.
 
-**What changed after OCR?** The first version could read the words on a recipe. Later I added [optional local vision](../next/README.md#local-vision) so MindVault can also describe the picture. A bowl of rice can help it suggest Recipes. To answer “How long should it simmer?”, it still needs a source for the time.
+**What changed after OCR?** The first version could read the words on a recipe. Later I added [optional local vision](../next/README.md#local-vision) so MindVault can also describe the picture. Now “bowl of rice” can also find the screenshot by appearance. To answer “How long should it simmer?”, it still needs a source for the time.
 
 ![The cook saves a recipe, checks the cited simmer time, tries it and records the result.](../assets/product-journey.png)
 
@@ -22,13 +22,13 @@ The cook saves a screenshot that says “Simmer for 15 min” and adds a note to
 
 ### 02 · Index · Find a recipe without its exact wording
 
-On Sunday, the cook remembers “rice cooking time” but the recipe says “simmer.”
+On Sunday, the cook remembers a blue bowl, but the word “bowl” never appears in the recipe.
 
-**Decision** Combine keyword search with embeddings of screenshot text and personal notes. A separate embedding of the visual description and topics helps match categories.
+**Decision** Search OCR and notes alongside the saved image description, topics and possible titles. Compare the query with separate text and description embeddings. Show which results used visual clues.
 
 **Trade-off** A similar recipe may rank highly. Opening the screenshot helps confirm which one the cook saved.
 
-**Evidence** The [search tests](../next/api/tests/test_services.py) check that relevant semantic matches survive alongside exact matches.
+**Evidence** In [12 searches on four public diagrams](evaluation-results.md#vision-assisted-retrieval), the intended screenshot ranked first three times using text alone and ten times with revised visual descriptions.
 
 ### 03 · Connect · Separate the subject from the goal
 
@@ -46,7 +46,7 @@ Two recipes mention rice. Only one gives the simmer time the cook needs.
 
 **Decision** Use retrieval-augmented generation (RAG) to find relevant screenshots, select passages and cite the source of “15 min.” The cook can open the original to check the number.
 
-**Trade-off** A photo of rice can help organize the library. If only the visual description gives a cooking time, Ask has too little evidence to cite it.
+**Trade-off** The blue bowl can help Ask find the recipe. If only the visual description gives a cooking time, Ask has too little evidence to cite it.
 
 **Evidence** In a [controlled test](../next/api/tests/test_vision_evidence.py), the text says 15 minutes and the generated description says 45. Only the 15-minute passage reaches Ask.
 

@@ -43,6 +43,7 @@ jobs:
           python -m unittest discover -s tests -v
           python -m eval.recommendation_quality
           python -m eval.action_workflow
+          python -m eval.vision_retrieval
       - name: Check grouping, render Home and build both interfaces
         run: |
           python demo/fixture.py --check

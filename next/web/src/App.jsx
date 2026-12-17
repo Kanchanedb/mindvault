@@ -5,6 +5,7 @@ import GoalSuggestions, { GoalFeedbackActions, TopicMatch } from './GoalSuggesti
 import DailyBriefing from './DailyBriefing'
 import LibraryAnalytics from './LibraryAnalytics'
 import CategoryReview, { CategoryForm, VisualContext } from './CategoryReview'
+import { PossibleImages, VisualMatch } from './VisualMatch'
 import ManageCategories from './ManageCategories'
 import { useCategoryIdeas } from './CategoryIdeas'
 import ProductEvolution from './ProductEvolution'
@@ -134,10 +135,22 @@ function ScreenshotCitation({ source, index }) {
   </>
 }
 
+export function ReplyDetails({ reply, question, onBrowse, onOpen }) {
+  const { library_search: search, sources, answer, visual_matches } = reply
+  if (search) return <button type="button" className="quiet-button" onClick={() => onBrowse(search.query)}>
+    {search.count === 1 ? 'View in My library' : `View all ${search.count} in My library`} →
+  </button>
+  if (!sources.length) return <PossibleImages matches={visual_matches} onOpen={onOpen} />
+  return <>
+    <UseIdea origin="answer" sources={sources} question={question} answer={answer}>Use this answer</UseIdea>
+    <div className="citation-list">{sources.map((source, i) => <ScreenshotCitation key={source.id} source={source} index={i} />)}</div>
+  </>
+}
+
 function MatchIndicator({ asset }) {
   const exact = asset.match_type === 'exact'
   const keyword = asset.match_type === 'keyword'
-  const score = Math.max(0, Math.min(1, Number(asset.match_score) || 0))
+  const score = Math.max(0, Math.min(1, Number(keyword ? asset.keyword_score : asset.semantic_score) || 0))
   const fill = exact ? 100 : keyword ? Math.round(Math.min(1, score * 8) * 100) : Math.round(Math.max(0, Math.min(1, (score - 0.45) / 0.25)) * 100)
   const label = exact ? 'Exact text match' : keyword ? 'Keyword match' : score >= 0.62 ? 'Strong semantic match' : score >= 0.54 ? 'Good semantic match' : 'Close semantic match'
   return <div className={`match-indicator ${exact ? 'exact' : ''}`} aria-label={label}>
@@ -147,7 +160,7 @@ function MatchIndicator({ asset }) {
   </div>
 }
 
-function AssetCard({ asset, categories, goals, showMatchIndicator = false, onOpenSource, onTopicAction, selectedGoalId, onCreateCategory, onCreateGoal, onSave, onDelete, onRetryOcr, onRetryEmbedding, onVisionChanged }) {
+export function AssetCard({ asset, categories, goals, showMatchIndicator = false, onOpenSource, onTopicAction, selectedGoalId, onCreateCategory, onCreateGoal, onSave, onDelete, onRetryOcr, onRetryEmbedding, onVisionChanged }) {
   const initialTitle = asset.title?.trim() || titleFromText(asset.extracted_text || '', asset.original_name)
   const [title, setTitle] = useState(initialTitle)
   const [text, setText] = useState(asset.extracted_text || '')
@@ -157,6 +170,7 @@ function AssetCard({ asset, categories, goals, showMatchIndicator = false, onOpe
   const [goalId, setGoalId] = useState(asset.goal_id || '')
   const [saving, setSaving] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [visionChanged, setVisionChanged] = useState(false)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [addingCategory, setAddingCategory] = useState(false)
   const [editError, setEditError] = useState('')
@@ -197,12 +211,20 @@ function AssetCard({ asset, categories, goals, showMatchIndicator = false, onOpe
     }
   }
 
+  // Removing the only match can hide this card. Keep unsaved edits until close.
+  useEffect(() => {
+    if (!visionChanged || expanded) return
+    onVisionChanged()
+    setVisionChanged(false)
+  }, [visionChanged, expanded, onVisionChanged])
+
   async function save(findCategories = false) {
     setSaving(true)
     setEditError('')
     try {
       await onSave(asset.id, { title, extracted_text: text, why_saved: whySaved, goal_id: goalId || null,
         category, original_category: originalCategory, tags: tags.split(','), find_categories: findCategories })
+      setVisionChanged(false)
       setExpanded(false)
     } catch (err) {
       setEditError(err.message)
@@ -255,10 +277,11 @@ function AssetCard({ asset, categories, goals, showMatchIndicator = false, onOpe
       <div className="asset-summary-copy">
         <div className="asset-summary-meta"><span className="category-badge">{asset.category || 'Unsorted'}</span><span className="ocr-state">{textStatus}</span><span className={`review-state ${asset.review_status || 'needs_review'}`} title={reviewStatus(asset.review_status).description}>{reviewStatus(asset.review_status).label}</span>{Boolean(text.trim()) && asset.embedding_status !== 'ready' && <span className="embedding-state">Semantic index unavailable</span>}</div>
         <h3>{title}</h3>
-        <p className="asset-excerpt">{excerpt}</p>
-        {showMatchIndicator && (asset.topic_match
+        {(!asset.visual_match || text.trim() && text.trim() !== title) && <p className="asset-excerpt">{excerpt}</p>}
+        {showMatchIndicator && asset.match_type !== 'visual' && (asset.topic_match
           ? <TopicMatch match={asset.topic_match} onOpen={onOpenSource} />
           : <MatchIndicator asset={asset} />)}
+        {showMatchIndicator && !visionChanged && <VisualMatch match={asset.visual_match} />}
         {showMatchIndicator && match?.goal && !expanded && <div className="library-match-feedback">
           <GoalFeedbackActions item={match} goal={match.goal} busy={feedbackBusy} onAction={rateMatch} />
           {feedbackError && <p role="alert">{feedbackError}</p>}
@@ -278,7 +301,7 @@ function AssetCard({ asset, categories, goals, showMatchIndicator = false, onOpe
       <div className="title-edit-row"><input id={`title-${asset.id}`} value={title} onChange={event => setTitle(event.target.value)} maxLength={120} /><button className="plain-button" type="button" onClick={() => setTitle(titleFromText(text, asset.original_name))}>Use suggested title</button></div>
       <label className="field-label" htmlFor={`ocr-${asset.id}`}>Extracted text <span>Search works automatically. Edit this only if you spot a mistake.</span></label>
       <textarea id={`ocr-${asset.id}`} value={text} onChange={event => setText(event.target.value)} placeholder="OCR text appears here. You can correct it." />
-      <VisualContext api={api} assetId={asset.id} onChanged={onVisionChanged} />
+      <VisualContext api={api} assetId={asset.id} onChanged={() => showMatchIndicator ? setVisionChanged(true) : onVisionChanged()} />
       <label className="field-label personal-context-label" htmlFor={`why-${asset.id}`}>Your note · why you saved this <span>Kept separate from screenshot text and AI interpretations</span></label>
       <textarea id={`why-${asset.id}`} className="personal-note" value={whySaved} onChange={event => setWhySaved(event.target.value)} placeholder="Optional: what caught your attention, or how you might use it…" maxLength={2000} />
       <div className="edit-row">
@@ -692,6 +715,11 @@ export default function App() {
     await Promise.all([loadAssets(), loadTopics(), loadGoals()])
   }
 
+  function refreshVision() {
+    setCategoryScan({})
+    if (query.trim()) loadAssets().catch(error => setNotice(error.message))
+  }
+
   async function deleteAsset(id) {
     await api(`/api/assets/${id}`, { method: 'DELETE' })
     setNotice('Screenshot and local original deleted.')
@@ -725,11 +753,8 @@ export default function App() {
     setBusy(true)
     try {
       const result = await askLibrary(prompt)
-      setMessages(old => [...old, {
-        role: 'assistant', text: result.answer, search: result.library_search, question: prompt,
-        sources: result.sources,
-      }])
-    } catch (error) { setMessages(old => [...old, { role: 'assistant', text: error.message, sources: [] }]) }
+      setMessages(old => [...old, { role: 'assistant', text: result.answer, reply: result, question: prompt }])
+    } catch (error) { setMessages(old => [...old, { role: 'assistant', text: error.message }]) }
     finally { setBusy(false) }
   }
 
@@ -797,7 +822,7 @@ export default function App() {
           <p className="batch-note">This note and link will apply to each selected image in this batch. You can edit either later.</p>
           <label className="vision-option"><input type="checkbox" checked={captureVision} onChange={event => setCaptureVision(event.target.checked)} />
             Use local vision for these images</label>
-          <p className="batch-note">Optional. Adds visual context for category suggestions and takes extra time per image. Keep this tab open until it finishes.</p>
+          <p className="batch-note">Optional. Local AI describes each image to help with categories, search and Ask. This takes extra time per image. Keep this tab open until it finishes.</p>
           <div className="capture-actions"><button type="button" className="plain-button" onClick={() => setCaptureOpen(false)}>Cancel</button><button type="submit" className="primary-button">Choose screenshots</button></div>
         </form>
       </dialog>
@@ -846,7 +871,7 @@ export default function App() {
       {view === 'library' && <>
         <div className="library-tools">
           <div><span className="micro">YOUR COLLECTION</span><h2>{query ? 'Search results' : `${total} saved screenshots`}</h2><p className="result-summary">{query ? `${librarySummary.total_count} matching screenshots` : 'Browse, sort, and filter the screenshots you’ve saved.'}</p></div>
-          <div className="search-box"><span>⌕</span><input aria-label="Search screenshots" value={query} onChange={event => { const value = event.target.value; setQuery(value); setPage(1); setSortOrder(value.trim() ? 'relevance' : 'newest') }} placeholder="Search text, notes, filenames, tags…" />{query && <button className="search-clear" type="button" aria-label="Clear search" onClick={() => { setQuery(''); setPage(1); setSortOrder('newest') }}>×</button>}</div>
+          <div className="search-box"><span>⌕</span><input aria-label="Search screenshots" value={query} onChange={event => { const value = event.target.value; setQuery(value); setPage(1); setSortOrder(value.trim() ? 'relevance' : 'newest') }} placeholder="Search text, notes or visual clues…" />{query && <button className="search-clear" type="button" aria-label="Clear search" onClick={() => { setQuery(''); setPage(1); setSortOrder('newest') }}>×</button>}</div>
         </div>
         <div className="library-filterbar">
           <label className="library-filter category-filter"><span>Category</span><select value={categoryFilter} onChange={event => { setCategoryFilter(event.target.value); setPage(1) }}><option value="all">All categories</option>{categories.map(name => <option key={name} value={name}>{name}</option>)}{archivedCategories.length > 0 && <optgroup label="Archived">{archivedCategories.map(name => <option key={name} value={name}>{name}</option>)}</optgroup>}</select></label>
@@ -861,7 +886,7 @@ export default function App() {
         <details className="review-guide">
           <summary>What do the review labels mean?</summary>
           <div>
-            <p>MindVault uses local text, keywords and confirmed examples. Open Category suggestions to review the matches.</p>
+            <p>MindVault uses text, keywords, confirmed examples and any saved visual context. Open Category suggestions to review the matches.</p>
             <ul>
               <li><b>Check category</b> — confirm or change the suggested category and OCR text.</li>
               <li><b>Needs a category</b> — choose one if useful, or leave it Unsorted.</li>
@@ -883,25 +908,19 @@ export default function App() {
             onClick={() => navigate('library', null, selectedGoal.name)}>Search all related</button>
           <button className="plain-button" type="button" onClick={() => { setSelectedGoalId(''); setPage(1) }}>Clear filter</button>
         </div>}
-        {visibleAssets.length ? <div className="asset-grid">{visibleAssets.map(asset => <AssetCard key={asset.id} asset={asset} categories={categories} goals={goals} showMatchIndicator={Boolean(query.trim())} onOpenSource={openSource} onTopicAction={rateTopic} selectedGoalId={selectedGoalId} onCreateCategory={createCategory} onCreateGoal={createGoalRecord} onSave={saveAsset} onDelete={deleteAsset} onRetryOcr={retryOcr} onRetryEmbedding={retryEmbedding} onVisionChanged={() => setCategoryScan({})} />)}</div> : <div className="empty-state"><span>▧</span><h3>{selectedGoal ? `No screenshots linked to this ${selectedGoal.kind} yet` : query.trim() ? 'No close matches' : categoryFilter !== 'all' ? 'No screenshots match this category' : 'Your library is ready for its first idea'}</h3><p>{selectedGoal ? 'Add or edit screenshots to link them here.' : query.trim() ? 'No screenshot matched those words or was semantically close enough. Try a different phrase.' : categoryFilter !== 'all' ? 'Try another category or show all categories.' : 'Choose screenshots you want to keep. You can link them to a goal or project later.'}</p>{selectedGoal ? <button className="quiet-button" onClick={() => navigate('library')}>Show all screenshots</button> : query.trim() || categoryFilter !== 'all' ? <button className="quiet-button" onClick={() => { setQuery(''); setCategoryFilter('all'); setSortOrder('newest'); setPage(1) }}>Clear filters</button> : <button className="primary-button" onClick={startCapture}>＋ Add screenshots</button>}</div>}
+        {visibleAssets.length ? <div className="asset-grid">{visibleAssets.map(asset => <AssetCard key={asset.id} asset={asset} categories={categories} goals={goals} showMatchIndicator={Boolean(query.trim())} onOpenSource={openSource} onTopicAction={rateTopic} selectedGoalId={selectedGoalId} onCreateCategory={createCategory} onCreateGoal={createGoalRecord} onSave={saveAsset} onDelete={deleteAsset} onRetryOcr={retryOcr} onRetryEmbedding={retryEmbedding} onVisionChanged={refreshVision} />)}</div> : <div className="empty-state"><span>▧</span><h3>{selectedGoal ? `No screenshots linked to this ${selectedGoal.kind} yet` : query.trim() ? 'No close matches' : categoryFilter !== 'all' ? 'No screenshots match this category' : 'Your library is ready for its first idea'}</h3><p>{selectedGoal ? 'Add or edit screenshots to link them here.' : query.trim() ? 'No screenshot matched those words or was semantically close enough. Try a different phrase.' : categoryFilter !== 'all' ? 'Try another category or show all categories.' : 'Choose screenshots you want to keep. You can link them to a goal or project later.'}</p>{selectedGoal ? <button className="quiet-button" onClick={() => navigate('library')}>Show all screenshots</button> : query.trim() || categoryFilter !== 'all' ? <button className="quiet-button" onClick={() => { setQuery(''); setCategoryFilter('all'); setSortOrder('newest'); setPage(1) }}>Clear filters</button> : <button className="primary-button" onClick={startCapture}>＋ Add screenshots</button>}</div>}
         <div className="page-controls"><span>{librarySummary.total_count ? `Page ${page} of ${librarySummary.page_count} · ${librarySummary.total_count} results` : 'No results'}</span><div><button className="quiet-button" disabled={page <= 1} onClick={() => setPage(current => Math.max(1, current - 1))}>Previous</button><button className="quiet-button" disabled={page >= librarySummary.page_count} onClick={() => setPage(current => Math.min(librarySummary.page_count, current + 1))}>Next</button></div></div>
       </>}
 
-      {view === 'ask' && <section className="chat-layout"><div className="chat-intro"><span className="micro">ASK YOUR LIBRARY</span><h2>What have you saved<br />about <em>the things you care about?</em></h2><p>Answers are based on screenshot text, with links back to the images and excerpts used.</p><div className="prompt-chips"><button onClick={() => setQuestion('What recipes did I save?')}>What recipes did I save?</button><button onClick={() => setQuestion('What ideas have I saved about AI agents?')}>Ideas about AI agents</button><button onClick={() => setQuestion('What themes appear across my library?')}>Themes across my library</button></div></div>
+      {view === 'ask' && <section className="chat-layout"><div className="chat-intro"><span className="micro">ASK YOUR LIBRARY</span><h2>What have you saved<br />about <em>the things you care about?</em></h2><p>Visual clues can help find screenshots. Check each citation against the original text, your notes or a linked goal or project.</p><div className="prompt-chips"><button onClick={() => setQuestion('What recipes did I save?')}>What recipes did I save?</button><button onClick={() => setQuestion('What ideas have I saved about AI agents?')}>Ideas about AI agents</button><button onClick={() => setQuestion('What themes appear across my library?')}>Themes across my library</button></div></div>
           <div className="chat-panel"><div className="chat-history">{messages.length === 0 ? (
             <div className="chat-empty">
               <img className="chat-empty-logo" src="/icons/mindvault.svg" alt="" width="180" height="180" />
               <p>Try a question, and MindVault will show which screenshots support the answer.</p>
             </div>
           ) : messages.map((message, index) => <article className={`message ${message.role}`} key={`${index}-${message.role}`}><div className="message-content"><div className="message-speaker">{message.role === 'user' ? <><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.6-4 3.1-6 7.5-6s6.9 2 7.5 6"/></svg><span>You</span></> : <><img src="/icons/mindvault-32.png" alt=""/><span>MindVault</span></>}</div><p className="message-text">{message.text}</p>
-            {message.search && <button type="button" className="quiet-button"
-              onClick={() => navigate('library', null, message.search.query)}>
-              {message.search.count === 1 ? 'View in My library' : `View all ${message.search.count} in My library`} →
-            </button>}
-            {message.sources?.length > 0 && <>
-              <UseIdea origin="answer" sources={message.sources} question={message.question} answer={message.text}>Use this answer</UseIdea>
-              <div className="citation-list">{message.sources.map((source, i) => <ScreenshotCitation key={source.id} source={source} index={i} />)}</div>
-            </>}</div></article>)}{busy && <div className="thinking">Searching your saved screenshots…</div>}</div><form className="chat-compose" onSubmit={ask}><input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about your saved screenshots…" /><button disabled={busy || !question.trim()} aria-label="Send question">↗</button></form></div>
+            {message.reply && <ReplyDetails reply={message.reply} question={message.question} onOpen={openSource}
+              onBrowse={term => navigate('library', null, term)} />}</div></article>)}{busy && <div className="thinking">Searching your saved screenshots…</div>}</div><form className="chat-compose" onSubmit={ask}><input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about your saved screenshots…" /><button disabled={busy || !question.trim()} aria-label="Send question">↗</button></form></div>
         </section>}
       {previewNode && <ScreenshotPreview id={previewNode.id} title={previewNode.title || previewNode.filename}
         caption={previewNode.filename} onClose={() => setPreviewId(null)} />}

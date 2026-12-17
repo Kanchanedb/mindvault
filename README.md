@@ -12,6 +12,7 @@ MindVault turns screenshots into a searchable library on your Mac. You can open 
 
 | Start with a claim | Follow the decision, code and test | Check the outcome |
 |---|---|---|
+| Remember the diagram but none of its words? | [Vision-assisted retrieval and the citation boundary](docs/case-study.md#27) | [3 → 6 → 10 correct first results on 12 searches](docs/evaluation-results.md#vision-assisted-retrieval) |
 | A picture can suggest a category even if its text is missing | [How OCR and vision work together](docs/case-study.md#16) | [Check what reaches Ask](next/api/tests/test_vision_evidence.py) |
 | Two copies can hide a useful idea | [Grouping repeated slides](docs/case-study.md#08) | [Three captures, two highlights](demo/README.md) |
 | A correct number can answer the wrong question | [Checking soup versus dal](docs/case-study.md#10) | [Eight supported answers and five abstentions](docs/evaluation-results.md#what-happens-when-the-evidence-is-incomplete) |
@@ -33,9 +34,9 @@ Follow the [seven illustrated steps](docs/product-journey.md) or bring a non-sen
 
 ## How it works
 
-Tesseract extracts editable text. Optional Qwen3-VL analyzes the pixels and suggests a description, topics and possible titles. Visual clues help organize screenshots. A saved category can help search find the right one.
+Tesseract extracts editable text. Optional Qwen3-VL analyzes the pixels and suggests a description, topics and possible titles. Library and Ask search those clues separately. Try “arrows branching from a dark blue box” on the analyzed [architecture diagram](assets/architecture.png).
 
-For factual questions, MindVault uses retrieval-augmented generation (RAG). It retrieves relevant screenshots, then checks answers against passages from screenshot text, your notes or linked goals and projects. An image description alone cannot supply a cited fact. [Trace both paths](docs/architecture.md#where-vision-enters-the-pipeline).
+For factual questions, MindVault uses retrieval-augmented generation (RAG). It retrieves relevant screenshots, then checks answers against passages from screenshot text, your notes or linked goals and projects. In a [live example](next/api/eval/vision-answers-2026-12-17.json), vision found the diagram and OCR supplied “PostgreSQL 17.” Ask declined to give a monthly cost because the diagram never stated one. [Trace both paths](docs/architecture.md#where-vision-enters-the-pipeline).
 
 - [Trace a question through the architecture](docs/architecture.md) from a browser request to a cited answer.
 - [Explore six design choices](docs/design-decisions.md), including how search works without an embedding service and why a reminder differs from a commitment.

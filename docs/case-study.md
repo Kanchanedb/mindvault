@@ -2,7 +2,7 @@
 
 A second photo of a useful slide shouldn't push a different idea out of view. A real cooking time can still answer the wrong question. And finishing an experiment says little about its outcome. These are three ways a screenshot library can look successful while giving the wrong impression.
 
-[Group a duplicate](#08) · [Check a citation](#10) · [Review an outcome](#24) · [Catch a scoring error](#26)
+[Find a diagram by appearance](#27) · [Group a duplicate](#08) · [Check a citation](#10) · [Review an outcome](#24) · [Catch a scoring error](#26)
 
 **December 17, 2026** · [Build journal](build-journal.md) · [Repeat the evaluations](evaluation-results.md#checks-you-can-run) · [Run the tests](../next/README.md#tests-and-build)
 
@@ -22,7 +22,7 @@ Each entry connects a design choice to the implementation and an assertion a rea
 
 **Actions and verification**
 
-[22 Guide](#22) · [23 Actions](#23) · [24 Outcomes](#24) · [25 Home](#25) · [26 Scoring](#26)
+[22 Guide](#22) · [23 Actions](#23) · [24 Outcomes](#24) · [25 Home](#25) · [26 Scoring](#26) · [27 Vision-assisted retrieval](#27)
 
 ## 01
 
@@ -38,7 +38,7 @@ A saved image is only useful if I can find it again. Page through a searchable c
 
 **What if OCR misreads the image?**
 
-Keep the original alongside extracted text. It costs disk space, but a reader can check a number against its source. Later, [image analysis](#16) added a way to interpret visual content that OCR misses.
+Keep the original alongside extracted text. It costs disk space, but a reader can check a number against its source. Later, [image analysis](#16) described what OCR missed and [visual retrieval](#27) made those descriptions searchable.
 
 [Implementation](../next/api/app/main.py#L608-L649) · [Test](../next/api/tests/test_imports.py#L28-L39)
 
@@ -50,7 +50,7 @@ Keep the original alongside extracted text. It costs disk space, but a reader ca
 
 Combine keyword and vector ranks in one local library. A semantic match can outrank a literal match, so the original must stay accessible.
 
-[Implementation](../next/api/app/services.py) · [Test](../next/api/tests/test_services.py#L13-L46)
+[Implementation](../next/api/app/services.py) · [Test](../next/api/tests/test_services.py#L13-L50)
 
 **Result** A semantic candidate survives alongside both keyword matches in the controlled ranking.
 
@@ -178,7 +178,7 @@ Use the saved profile, even when it has the same name as a built-in category. Cl
 
 **How does MindVault understand a screenshot beyond its words?**
 
-I added optional Qwen3-VL image analysis after OCR. It reads the pixels and suggests a description, topics and possible titles. Descriptions and topics help with filing. A saved category can aid retrieval, while [Ask keeps generated visual claims out of its sources](architecture.md#where-vision-enters-the-pipeline).
+I added optional Qwen3-VL image analysis after OCR. It reads the pixels and suggests a description, topics and possible titles. Descriptions and topics help with filing. I later made [visual clues directly searchable](#27). In both versions, [Ask keeps generated visual claims out of its sources](architecture.md#where-vision-enters-the-pipeline).
 
 [Implementation](../next/api/app/vision.py) · [Test](../next/api/tests/test_vision.py#L62-L67)
 
@@ -283,3 +283,15 @@ A loose text check gave credit for a service error. Require the exact no-evidenc
 [Implementation](../next/api/eval/ask_quality.py#L89-L118) · [Test](../next/api/tests/test_eval_ask.py#L11-L28)
 
 **Result** The simulated timeout now fails the scoring rule. The [live rerun](evaluation-results.md#what-happens-when-the-evidence-is-incomplete) on invented text produced eight supported answers, five genuine abstentions and no failures.
+
+## 27
+
+**Can I find a diagram by appearance and still trust the citation?**
+
+I remembered the arrows and blue box in the [architecture diagram](../assets/architecture.png). OCR had captured labels, but it had no words for those shapes. I made the stored visual description searchable alongside the text. Library labels visual matches. Ask can retrieve an original that way, then needs a passage to support a factual reply.
+
+[Implementation](../next/api/app/visual_retrieval.py) · [Test](../next/api/tests/test_visual_retrieval.py) · [Ask boundary](../next/api/app/main.py#L872-L885) · [UI test](../next/web/tests/visual-retrieval.test.mjs)
+
+**Result** On [12 searches over four public images](evaluation-results.md#vision-assisted-retrieval), the correct image ranked first 3 times with text alone, 6 with the original descriptions and 10 after asking for objects, colors and layout. I revised the prompt after seeing the first results, so this is a development check. Two concept searches still failed.
+
+The strongest reason to keep the two sources separate came from a mistake. The model described a white square in each row of the [feedback chart](../assets/evaluation-summary.png). Only the first row has one. In a [live Ask replay](../next/api/eval/vision-answers-2026-12-17.json), Ask offered the chart without citing a count. For the architecture question it found the image and cited “PostgreSQL 17” from OCR.
