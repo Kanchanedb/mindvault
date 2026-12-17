@@ -33,3 +33,11 @@ That means the same screenshot can still appear in a scheduled review. To move t
 You can mark the cooking experiment done before you taste the rice. The [action workflow](../next/api/app/actions.py) keeps the review date and moves the experiment to **Awaiting review**. Once you know the result, you can record it and choose whether a clear success or failure should influence suggestions.
 
 That extra step lets the app distinguish trying an idea from finding it useful. If you skip the review, the outcome stays unknown.
+
+## Beyond the recipe
+
+- [Collapse repeated captures](case-study.md#08). Semantic similarity can find pictures of the same slide and examples on the same subject. A second check on wording helps distinguish the two. Every original remains accessible.
+- [Keep thresholds stable](case-study.md#20). A single correction can be noisy. Replaying prior decisions makes the cost of tightening the rule visible.
+- [Require independent support](case-study.md#21). A viewer may save four copies of a single slide. Counting them as four examples could invent a category.
+- [Show one item on Home](case-study.md#25). A due review appears before ranked ideas. Readers see fewer suggestions at once, and the counter shows how many remain.
+- [Treat a timeout as an error](case-study.md#26). A missing citation alone cannot tell us why the system withheld an answer.

@@ -1,0 +1,37 @@
+# MindVault build journal
+
+[Engineering decisions and tests](case-study.md) · [Run the evaluations](evaluation-results.md) · [Recent checks](https://github.com/Kanchanedb/mindvault/actions/workflows/evidence.yml)
+
+The public repository started with a [curated snapshot](https://github.com/Kanchanedb/mindvault/commit/397846240146f31bc06d00d067c3d0168e190bc6). Earlier entries below are retrospective notes. Dates describe the work. Commit links identify when the public examples became available.
+
+## December 17, 2026
+
+### A failed request can look like a safe answer
+
+The old scorer accepted a refusal if the answer had no sources and contained words such as “enough”. A timeout could satisfy both conditions. The [new scorer and its regression tests](case-study.md#26) require an explicit missing-evidence response. In the [recorded rerun](https://github.com/Kanchanedb/mindvault/blob/184616cdccb8f800bbfd37e62e1ea6e531c3d40f/next/api/eval/results-2026-12-17.json), eight questions got supported answers and five had genuine abstentions. None failed because a service was unavailable.
+
+The [evaluation change](https://github.com/Kanchanedb/mindvault/commit/184616cdccb8f800bbfd37e62e1ea6e531c3d40f) also publishes a ranking replay and a temporary-database action scenario. How often does the answer survive if the test begins with an image instead of clean text?
+
+### One thing to review
+
+A list of suggestions made it easy to miss a scheduled review. Home now shows one item at a time and a count. A due review takes the first slot. The [three rendering checks](https://github.com/Kanchanedb/mindvault/commit/8c95e1ab58fc0f40c8400d8ffa53deee4ff67007) cover this order, two ordinary suggestions and an empty library. [Inspect the decision](case-study.md#25). Whether people complete more reviews is still open.
+
+### A map you can try without a library
+
+The [standalone map](https://github.com/Kanchanedb/mindvault/commit/f2cf78695ea3d0830f66290adda6457e834a5195) uses the same React component as the app. Its graph comes from the Python grouping function with four synthetic inputs. [Try the demo](../demo/README.md). Selecting Survey methods and raising the cutoff changes two connections to one, while both highlights stay available.
+
+## December 15, 2026
+
+**From finding to doing.** A useful answer needed to survive a handoff to an action. [Original citation numbers](case-study.md#23) now survive the handoff. [Completion and outcome](case-study.md#24) are separate. The database check demonstrates why this matters. Four reviews reuse two sources and create zero quick Applied marks.
+
+**When to leave a rule alone.** An automatic change based on a handful of labels can create more work than it saves. [Threshold replay](case-study.md#20) keeps the default for small samples and ties. [Category discovery](case-study.md#21) also checks that copies alone cannot create a new idea.
+
+## December 13, 2026
+
+**A duplicate can hide an example.** Two people captured one slide. Both versions belonged in the library, but showing them as separate highlights displaced a useful example. [Grouping by text and similarity](case-study.md#08) keeps the originals and gives the distinct example its own place. [Exact goal filtering](case-study.md#06) also separates explicit links from more speculative matches.
+
+## How to add an entry
+
+Append a stable number to the [case study](case-study.md) and put a dated entry at the top here. Include the problem, an alternative, the chosen trade-off, code, a focused test, a measured result and an open question. Use fictional examples. For numerical claims, publish inputs and a new dated result alongside the previous one. Keep links to historical claims pinned to the measured revision.
+
+Run `python scripts/check_evidence.py` from the project root and inspect the [automated checks](../.github/workflows/evidence.yml). They test the API, recommendation replay, action scenario, grouping fixture, Home rendering, builds and documentation. Rerun live Ask separately on the documented models. Before sharing a post, open its evidence link signed out and check that it supports the exact wording.

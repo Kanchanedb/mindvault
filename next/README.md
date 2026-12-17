@@ -8,7 +8,7 @@ See [architecture](../docs/architecture.md) for local processing and storage and
 
 ## What stays local
 
-- Screenshot originals, OCR, PostgreSQL metadata, embeddings, and Ollama inference stay on the Mac.
+- By default the Mac stores the originals, text and embeddings, and runs inference locally. Check `OLLAMA_BASE_URL` before importing anything. Overriding it can send text to the configured server.
 - Feedback, reminder dates and original-open counts stay in the same local database. Open counting starts enabled. **Analytics → Activity on this Mac** lets you pause it or clear its history.
 - [Actions and outcomes](#apply-and-track) live on the Mac. An action created from Ask includes the question and cited answer. Drafts stay in the app until you choose to copy the text.
 - PostgreSQL 17 and its `vector` and `pg_pinecone` extensions listen on `127.0.0.1:55432` only.
@@ -17,7 +17,7 @@ See [architecture](../docs/architecture.md) for local processing and storage and
 
 ## First-time setup
 
-On a Mac, install Docker Desktop, Node.js, Python 3.11 or later, OpenSSL and Tesseract. For local embeddings and chat, install Ollama and pull the default models with `ollama pull nomic-embed-text` and `ollama pull llama3.2`. The [example configuration](.env.example) lists the defaults.
+On a Mac, install Docker Desktop, Node.js 22.12+ (22.x), Python 3.11 or later, OpenSSL and Tesseract. For local embeddings and chat, install Ollama and pull the default models with `ollama pull nomic-embed-text` and `ollama pull llama3.2`. The [example configuration](.env.example) lists the defaults.
 
 1. From `next/`, run `docker compose up -d db` to start PostgreSQL.
 2. From `next/api/`, run `python3 -m venv .venv` and `.venv/bin/python -m pip install -r requirements.txt`.
@@ -261,7 +261,7 @@ After installing the API and web dependencies, run these commands from the repos
 (cd next/web && npm run build)
 ```
 
-The [unit tests](api/tests/) exercise imports, search, cited answers, category changes and action reviews. The [evaluation summary](../docs/evaluation-results.md) describes separate controlled checks and their limits.
+The [unit tests](api/tests/) exercise imports, search, cited answers, category changes and action reviews. Run `node --test tests/*.test.mjs` from `next/web/` for the Home screen checks. The [evaluation summary](../docs/evaluation-results.md) describes separate controlled checks and their limits.
 
 ## Data and recovery boundaries
 

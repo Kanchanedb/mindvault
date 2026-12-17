@@ -2,9 +2,21 @@
 
 **Find a screenshot by what you remember. Check the answer against the original. Keep track of what worked.**
 
-MindVault turns screenshots into a searchable library on your Mac. You can open the same library in iPhone Safari on your home Wi-Fi. Text recognition, search and optional AI inference run locally.
+MindVault turns screenshots into a searchable library on your Mac. You can open the same library in iPhone Safari on your home Wi-Fi. By default, text recognition, search and optional AI inference run locally.
 
 [Get started](next/README.md#first-time-setup) · [Product journey](docs/product-journey.md) · [Architecture](docs/architecture.md) · [Design decisions](docs/design-decisions.md) · [Evaluation results](docs/evaluation-results.md)
+
+## Explore the engineering case study
+
+[Try the interactive map](https://kanchan-mohitey.kanchan-mohitey.chatgpt.site/build-in-public/mindvault/map/) · [Follow the build journal](docs/build-journal.md) · [Browse all decisions and tests](docs/case-study.md) · [Check the latest run](https://github.com/Kanchanedb/mindvault/actions/workflows/evidence.yml)
+
+| Start with a claim | Follow the decision, code and test | Check the outcome |
+|---|---|---|
+| Two copies can hide a useful idea | [Grouping repeated slides](docs/case-study.md#08) | [Three captures, two highlights](demo/README.md) |
+| A correct number can answer the wrong question | [Checking soup versus dal](docs/case-study.md#10) | [Eight supported answers and five abstentions](docs/evaluation-results.md#what-happens-when-the-evidence-is-incomplete) |
+| Completing a task says little about its impact | [Preserving a separate review](docs/case-study.md#24) | [Four reviews across two sources](docs/evaluation-results.md#does-a-completed-task-count-as-a-useful-result) |
+
+The [map demo](demo/README.md) uses fictional captures. The [reproduction guide](docs/evaluation-results.md#checks-you-can-run) includes the inputs, expected results and limitations of each evaluation.
 
 ![From a screenshot to an outcome. Save the original, search your library, check a cited passage and review your action.](assets/capabilities.png)
 
@@ -16,7 +28,7 @@ Suppose you saved a recipe last week. Now you remember the dish, but you have fo
 2. **Ask “How long should the rice simmer?”** Open the cited passage to check that the time belongs to the right recipe. If the evidence is missing, MindVault can decline to answer.
 3. **Choose Use this answer.** Save an experiment with a Sunday review date. After cooking, record the result separately from completing the task.
 
-Follow the [seven illustrated steps](docs/product-journey.md) or try them with a sample image in the app. The [library guide](next/README.md#using-my-library) covers categories, goal suggestions and the daily briefing.
+Follow the [seven illustrated steps](docs/product-journey.md) or bring a non-sensitive sample image to try the flow in the app. The [library guide](next/README.md#using-my-library) covers categories, goal suggestions and the daily briefing.
 
 ## How it works
 
