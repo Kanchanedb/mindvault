@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "MindVault",
+  "short_name": "MindVault",
+  "description": "A private home for the screenshots and ideas you want to remember.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f9fd",
+  "theme_color": "#f7f9fd",
+  "icons": [
+    { "src": "/icons/mindvault-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/mindvault-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/mindvault-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

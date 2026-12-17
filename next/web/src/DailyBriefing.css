@@ -1,0 +1,152 @@
+.daily-briefing {
+  margin-bottom: 22px;
+  font: 14px/1.5 var(--control-font);
+  overflow-wrap: anywhere;
+}
+.daily-briefing button {
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  background: transparent;
+  color: var(--control-primary);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.daily-briefing button:disabled { cursor: progress; opacity: .55; }
+.daily-briefing :is(button, summary):focus-visible {
+  outline: 3px solid var(--control-primary);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.daily-briefing button:hover:not(:disabled), .briefing-history summary:hover { text-decoration: underline; }
+
+.briefing-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+  padding: clamp(20px, 3.3vw, 34px);
+  border-radius: 18px;
+  background: #f5f8fc;
+}
+.briefing-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--control-primary);
+}
+.briefing-label svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #ff883e;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.briefing-card h2 {
+  max-width: 38ch;
+  margin: 0;
+  font-size: clamp(21px, 2.55vw, 27px);
+  font-weight: 650;
+  letter-spacing: -.55px;
+  line-height: 1.23;
+  text-wrap: balance;
+}
+.briefing-card h2 button {
+  display: block;
+  min-height: 0;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.briefing-card .briefing-excerpt > *, .briefing-companion {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.briefing-idea p, .briefing-empty p { color: #596a84; margin: 10px 0 0; }
+.briefing-card .briefing-companion { font-size: 13px; -webkit-line-clamp: 2; }
+.briefing-card .briefing-source { border-radius: 10px; box-shadow: 0 5px 14px #15244914; }
+.briefing-source img {
+  display: block;
+  width: clamp(104px, 15vw, 155px);
+  aspect-ratio: 154 / 181;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: inherit;
+}
+.briefing-source:hover { outline: 2px solid var(--control-primary); }
+.briefing-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin: 12px 0 -8px;
+}
+.daily-briefing .briefing-use { font-weight: 600; }
+.briefing-card .briefing-more {
+  width: 44px;
+  text-align: center;
+  letter-spacing: 2px;
+  border-radius: 50%;
+  color: #596a84;
+}
+.briefing-card .briefing-more[aria-expanded="true"] { background: #e3eaf9; }
+.briefing-card .briefing-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: #536580;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.briefing-next span { font-size: 23px; line-height: 1; }
+.briefing-options { grid-column: 1 / -1; margin-top: 20px; border-top: 1px solid var(--line); }
+.briefing-feedback, .briefing-options .action-row, .briefing-history > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.briefing-feedback [aria-pressed="true"] { color: #126356; }
+.briefing-history { color: #415776; }
+.briefing-history summary { width: fit-content; padding: 12px 0; cursor: pointer; }
+.briefing-history > div { border-top: 1px solid var(--line); }
+.briefing-history .briefing-history-source { flex: 1 1 210px; }
+.briefing-empty > img { width: clamp(72px, 12vw, 130px); }
+.briefing-empty .briefing-use { margin-top: 8px; }
+.daily-briefing > div[role] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 12px;
+  margin-bottom: 12px;
+  background: #e6eefb;
+  border-radius: 8px;
+  color: #264579;
+}
+.daily-briefing [role="alert"] { color: #92372d; background: #fcece9; }
+@media (max-width: 790px) {
+  .briefing-card { padding: 20px; column-gap: 18px; }
+}
+@media (max-width: 495px) {
+  .daily-briefing { margin-bottom: 12px; }
+  .briefing-copy { display: contents; }
+  .briefing-label { margin: 0; }
+  .briefing-card .briefing-source { grid-area: 1 / 2; border-radius: 6px; }
+  .briefing-source img { width: 44px; }
+  .briefing-idea, .briefing-controls { grid-column: 1 / -1; }
+  .briefing-idea { margin-top: 14px; }
+  .briefing-idea p { font-size: 13px; }
+  .briefing-controls { column-gap: 6px; }
+  .briefing-empty { grid-template-columns: 1fr; }
+  .briefing-empty > img { display: none; }
+}

@@ -1,0 +1,6 @@
+{
+  "AI & Technology": ["ai", "agent", "model", "software", "database", "code", "technology", "robot"],
+  "Food & Recipes": ["recipe", "ingredient", "cook", "oven", "dinner", "food", "gram", "cup"],
+  "Business & Work": ["business", "customer", "strategy", "leadership", "team", "market", "product"],
+  "Learning & Ideas": ["learn", "idea", "framework", "research", "book", "study", "concept"]
+}

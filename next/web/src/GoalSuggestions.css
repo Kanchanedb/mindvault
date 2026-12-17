@@ -1,0 +1,221 @@
+/* Shared by the goal and topic disclosures on Home. */
+.home-content .home-disclosure {
+  border-bottom: 1px solid #dfe6f0;
+  background: var(--paper);
+  color: #172744;
+}
+.home-content .home-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 9px 0 5px;
+  min-height: 63px;
+  list-style: none;
+  cursor: pointer;
+  font: 590 15px/1.45 var(--control-font);
+  letter-spacing: -.1px;
+}
+.home-disclosure > summary::-webkit-details-marker { display: none; }
+.home-disclosure > summary > svg { flex: none; width: 26px; height: 26px; }
+.home-disclosure > summary:hover, .home-disclosure[open] > summary { color: var(--control-primary); }
+.home-disclosure > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 auto;
+  border-right: 1.7px solid #596a84;
+  border-bottom: 1.7px solid #596a84;
+  transform: rotate(45deg);
+}
+.home-disclosure[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.goal-panel {
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: #eef3fa;
+  font: 14px/1.45 var(--control-font);
+  overflow-wrap: anywhere;
+}
+.goal-heading, .goal-feedback, .goal-history > div, .goal-focus, .suggestion-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.goal-heading { justify-content: space-between; gap: 18px; }
+.goal-heading p { margin: 0; color: #596a84; font-size: 13px; max-width: 33ch; }
+.goal-suggestions select, .goal-focus input {
+  min-width: 0;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1px solid #acbbd6;
+  border-radius: 9px;
+  background: var(--paper);
+  font: 16px var(--control-font);
+  color: var(--ink);
+}
+.goal-heading select {
+  flex: 1;
+  min-width: 195px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-color: #dfe6f0;
+  font: inherit;
+  color: inherit;
+}
+.goal-views { display: flex; gap: 4px; margin-top: 12px; border-bottom: 1px solid #c9d6eb; }
+.goal-views button {
+  background: transparent;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: #455878;
+  font: 600 14px var(--control-font);
+  cursor: pointer;
+}
+.goal-views button[aria-pressed="true"] { color: #224aaa; border-color: var(--control-primary); }
+.match-guide { color: #425675; font-size: 13px; margin: 4px 0; }
+.match-guide summary { width: fit-content; min-height: 44px; padding: 12px 0; font-weight: 600; cursor: pointer; }
+.match-guide p, .match-guide ul { margin: 0 0 10px; max-width: 85ch; }
+.match-guide ul { padding-left: 20px; }
+.goal-scope { color: #435979; font-size: 13px; margin: 0 0 12px; }
+.related-list > li { padding: 14px 18px 10px; }
+.related-list > li + li { border-top: 1px solid var(--line); }
+.related-list .suggestion-source { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; }
+.related-list .suggestion-source img { width: 64px; height: 72px; }
+.related-list .suggestion-source small { color: #53637c; font-weight: 400; margin: 0; }
+.related-list :is(.topic-match, .suggestion-actions, .goal-feedback) { margin-left: 78px; }
+.topic-match {
+  color: #425675;
+  font: 13px/1.5 var(--control-font);
+  overflow-wrap: anywhere;
+  margin-block: 6px;
+}
+.topic-match button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #2647aa;
+  text-align: left;
+  font: inherit;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.suggestion-actions .related-link, .suggestion-actions .filed-elsewhere { margin-left: auto; }
+.goal-action-context, .filed-elsewhere {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #603a92;
+  font: 600 13px/1.5 var(--control-font);
+}
+.goal-suggestions .goal-action-context { display: none; }
+.goal-focus { flex-wrap: wrap; gap: 4px 12px; color: #4d5d73; margin: 8px 0 14px; }
+.goal-focus span { min-width: 0; }
+.goal-focus label { flex-basis: 100%; font-weight: 600; color: var(--ink); }
+.goal-focus input { flex: 1 1 260px; }
+.goal-suggestions button { min-height: 44px; }
+.goal-suggestions :is(button, input, select, summary):focus-visible {
+  outline: 3px solid var(--control-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.goal-hint { margin: 12px 0 0; color: #465673; }
+.goal-feedback {
+  margin: 10px 0;
+  padding: 4px 12px;
+  background: #f9fbff;
+  color: #264579;
+  min-height: 48px;
+  justify-content: space-between;
+  border-radius: 8px;
+}
+.goal-error { color: #96382f; }
+.suggestions-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.goal-suggestion { padding: 16px 20px 10px; }
+.goal-suggestion + .goal-suggestion { border-top: 1px solid var(--line); }
+.suggestion-source, .suggestion-reason button, .history-source {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--control-primary);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.suggestion-source {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+.suggestion-source img {
+  width: 80px;
+  height: 92px;
+  object-fit: cover;
+  object-position: center top;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.suggestion-source small { display: block; margin-bottom: 4px; color: #17665d; font-weight: 700; font-size: 12px; }
+.suggestion-source strong { font-size: 16px; }
+.suggestion-source:hover strong, .history-source:hover, .suggestion-reason button { text-decoration: underline; }
+.suggestion-quote { display: block; color: #374860; margin-top: 4px; max-width: 86ch; }
+.suggestion-reason { margin: 5px 0 6px 96px; color: #596782; font-size: 13px; }
+.suggestion-reason button { min-height: 32px; font-weight: 600; }
+.learning-reason { color: #2b5774; }
+.goal-suggestion .suggestion-actions { margin-left: 96px; }
+.suggestion-actions { flex-wrap: wrap; gap: 4px; min-width: 0; }
+.suggestion-actions button, .goal-history button {
+  max-width: 100%;
+  min-height: 44px;
+  padding-inline: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.suggestion-actions button:focus-visible { outline: 3px solid var(--control-primary); outline-offset: 2px; }
+.suggestion-actions .plain-button[aria-pressed="true"] { color: #17665d; background: #e4f4f1; }
+.suggestion-actions .off-topic-action[aria-pressed="true"] { color: #873d32; background: #fcebe7; }
+.asset-card .suggestion-actions {
+  margin: 10px 0;
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+}
+.goal-history { margin-top: 8px; }
+.goal-history summary { width: fit-content; cursor: pointer; padding: 12px 0; color: #374860; font-weight: 600; }
+.goal-history p { color: #425675; margin-top: 0; font-size: 13px; }
+.goal-history > div { flex-wrap: wrap; gap: 0 6px; border-top: 1px solid #ced9ec; }
+.history-source { flex: 1 1 220px; min-width: 0; }
+
+@media (max-width: 850px) {
+  .goal-heading { flex-direction: column; align-items: stretch; gap: 10px; }
+  .goal-heading p { max-width: none; }
+  .goal-heading select { width: 100%; min-width: 0; font-size: 16px; }
+  .goal-suggestion { padding: 14px 12px 8px; }
+  .suggestion-source { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; }
+  .suggestion-source img { width: 56px; height: 72px; }
+  .goal-suggestion .suggestion-actions, .suggestion-reason { margin-left: 0; }
+  .suggestion-actions button { padding-inline: 9px; }
+  .suggestion-actions .related-link, .suggestion-actions .filed-elsewhere { margin-left: 0; }
+  .goal-action-context { width: 100%; }
+  .suggestion-reason button { min-height: 44px; }
+  .goal-views button { flex: 1; font-size: 13px; padding-inline: 2px; }
+  .related-list > li { padding: 12px; }
+  .related-list .suggestion-source { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
+  .related-list .suggestion-source img { width: 48px; height: 60px; }
+  .related-list :is(.topic-match, .suggestion-actions, .goal-feedback) { margin-left: 0; }
+  .topic-match button { min-height: 44px; }
+}
+
+@media (max-width: 485px) {
+  .home-content .home-disclosure > summary { min-height: 57px; }
+  .goal-panel { padding: 12px; }
+}

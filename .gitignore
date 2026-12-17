@@ -1,0 +1,27 @@
+.mindvault-local/
+.mindvault-next/
+next/.env
+next/.env.local-network
+next/api/.venv/
+next/web/node_modules/
+next/web/dist/
+__pycache__/
+sources/
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Local project material excluded from the public repository
+/portfolio/
+/evolution/
+/.github/workflows/portfolio-archive.yml
+/feed.json
+/product-evolution.*
+/product-evaluation*.png
+/mindvault-capabilities.png
+/decisions.md
+/saturday-plan.md
+/next/api/eval/
+/next/retrieval.md
+/next/architecture.md
