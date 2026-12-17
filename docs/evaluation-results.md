@@ -1,6 +1,43 @@
 # What the checks show
 
-[Vision-assisted retrieval](#vision-assisted-retrieval) · [Three live Ask replies](#where-the-answer-came-from) · [Repeat the evaluations](#checks-you-can-run)
+[80-screenshot comparison](#full-library-retrieval-check) · [Four public images](#vision-assisted-retrieval) · [Three live Ask replies](#where-the-answer-came-from) · [Repeat the evaluations](#checks-you-can-run)
+
+## Full-library retrieval check
+
+Could more complete visual coverage help find an original without pushing good text matches down the list? I ran [the same search implementation](https://github.com/Kanchanedb/mindvault/blob/2b8671dde36568924a48b10ac336614e4b2e07d7/next/api/app/services.py#L166-L177) before and after a local rescan of 80 screenshots. The baseline already had five visual descriptions and five visual embeddings. The new pass replaced those five and added the missing 75. The change measures the combined effect of wider coverage and refreshed descriptions.
+
+**The intended original ranked first on 141 of 159 searches, up from 120.** Library and Ask produced the same counts at first place and in the top five. The table counts each search once.
+
+| Search type | First before | First after | Top five before | Top five after |
+|---|---:|---:|---:|---:|
+| Appearance | 59/80 (73.8%) | 71/80 (88.8%) | 71/80 (88.8%) | 79/80 (98.8%) |
+| Saved words | 61/79 (77.2%) | 70/79 (88.6%) | 77/79 (97.5%) | 78/79 (98.7%) |
+| All searches | 120/159 (75.5%) | 141/159 (88.7%) | 148/159 (93.1%) | 157/159 (98.7%) |
+
+Across the 159 searches, 29 targets rose, 129 stayed in the same rank band and one fell. Positions below fifth count as a single band. **Nine searches gained a top-five hit and none lost one.** Two searches still missed their targets in the top five. These are retrieval results. Answer quality was outside this experiment.
+
+[Aggregate results](../next/api/eval/library-retrieval-2026-12-17.json) · [Decision 28](case-study.md#28) · [Query and rank measurement](../next/api/eval/library_probes.py) · [Scoring tests](../next/api/tests/test_library_retrieval.py)
+
+### Which searches changed?
+
+- **Appearance.** Thirteen new first-place hits and one loss gave a net gain of twelve. In the one regression the target fell from first to third. It led both text rankings, but the new winner matched visual terms and visual similarity. The target qualified only on visual terms. The [ranker](../next/api/app/visual_retrieval.py) gives agreement a larger weight.
+- **Saved words.** Nine searches gained first place. In the Ask replay, six of those winners matched the visual analysis directly. The other three had no visual match. When any visual candidate qualifies, the ranker promotes all-term text matches. That rule can reorder screenshots even if the winner only matched text.
+- **Text overlap.** After recording the baseline, I checked the distinct English word stems shared by each normalized appearance query and its target’s OCR. Some overlap occurred in 73 of 80 queries. With less than half the stems shared, first-place hits rose from 29 to 40 out of 48. With half or more shared, they rose from 30 to 31 out of 32. This exploratory breakdown helps explain where the gains occurred.
+
+### How the comparison worked
+
+1. **Choose the target first.** I used each original as the target for one appearance query. Before rescanning, I gave local Qwen3-VL 4B a 768-pixel preview and a separate [search prompt](../next/api/eval/library_probes.py). It had no access to the indexed descriptions or previous search results. I kept all 80 generated phrases, including ones longer than requested. For 79 originals with text, I also took four words from the middle of the saved OCR after removing short words and common question framing. One image had no usable text.
+2. **Record the baseline.** I froze the 159 queries, targets and local `nomic-embed-text` query vectors. I ran hybrid search with the five-result limit used for factual Ask and the 80-result limit used for an unfiltered Library search. This tests retrieval before answer generation. It skips the separate named-topic route.
+3. **Refresh only the visual fields.** I ran the [production prompt](../next/api/app/vision.py) locally on all 80 images and embedded each description and its topics. I staged the results first, checked for concurrent edits and committed both fields together. I compared original file hashes and all other screenshot fields before and after. OCR, text embeddings, notes, categories, goal links and review choices stayed intact.
+4. **Repeat both searches.** I reused the same vectors and settings. A hit requires the exact original. A visually similar screenshot counts as a miss, even if a person would also accept it. A search returning nothing is tracked separately from one showing a different original first.
+
+### What the numbers can tell us
+
+This is one paired check on one library. The same model family wrote the appearance queries and the descriptions, which may favor similar wording. The text controls also reuse indexed words. Neither set captures how people naturally search. The next evaluation should use independently written queries, include requests with no matching screenshot and allow multiple acceptable originals.
+
+The [aggregate report](../next/api/eval/library-retrieval-2026-12-17.json) includes mean reciprocal rank at five, which gives the target 1 point for first, ½ for second, down to ⅕ for fifth and zero beyond that. The [scorer](../next/api/eval/library_retrieval.py) publishes only numeric summaries for fixed groups. The [privacy and scoring tests](../next/api/tests/test_library_retrieval.py) use invented data. The [report check](../scripts/test_library_report.py) verifies the schema and the arithmetic.
+
+The images, queries, descriptions, OCR, embeddings, identifiers and individual rankings remain private. Readers can inspect the method and check the published arithmetic. The private inputs are required to recreate these exact rankings. For an image comparison anyone can rerun, see [the four public diagrams](#vision-assisted-retrieval).
 
 ## Earlier checks on text, feedback and actions
 

@@ -6,6 +6,12 @@ The public repository started with a [curated snapshot](https://github.com/Kanch
 
 ## December 17, 2026
 
+### What changed after scanning the whole library?
+
+I [replayed 159 searches](case-study.md#28) while taking visual coverage from five screenshots to all 80. The intended original moved up on 29 searches and down on one. That single regression was instructive. The original led both text rankings, yet another image gained enough visual support to pass it.
+
+The [paired results](evaluation-results.md#full-library-retrieval-check) separate appearance from text queries and count losses alongside gains. The inputs stayed on the Mac. The next ranking experiment should check when a visual match ought to outweigh agreement between the two text rankings.
+
 ### Searching by what I remember seeing
 
 I could ask MindVault to describe a screenshot, but I could only find it through its text or a saved label. I added [visual retrieval](case-study.md#27) and tested the same 12 queries on four public images. The first version missed every visual-detail query. Asking the model for objects, colors and layout recovered all four on this set, including “arrows branching from a dark blue box.”

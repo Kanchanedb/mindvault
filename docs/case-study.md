@@ -2,11 +2,11 @@
 
 A second photo of a useful slide shouldn't push a different idea out of view. A real cooking time can still answer the wrong question. And finishing an experiment says little about its outcome. These are three ways a screenshot library can look successful while giving the wrong impression.
 
-[Find a diagram by appearance](#27) · [Group a duplicate](#08) · [Check a citation](#10) · [Review an outcome](#24) · [Catch a scoring error](#26)
+[Check a full-library rescan](#28) · [Find a diagram by appearance](#27) · [Group a duplicate](#08) · [Check a citation](#10) · [Review an outcome](#24) · [Catch a scoring error](#26)
 
 **December 17, 2026** · [Build journal](build-journal.md) · [Repeat the evaluations](evaluation-results.md#checks-you-can-run) · [Run the tests](../next/README.md#tests-and-build)
 
-Each entry connects a design choice to the implementation and an assertion a reader can inspect. The results below describe controlled examples. Their numbering stays stable as the project changes.
+Each entry connects a design choice to the implementation and an assertion a reader can inspect. The examples include controlled tests and one aggregate comparison on a private library. Their numbering stays stable as the project changes.
 
 **Capture and retrieval**
 
@@ -22,7 +22,7 @@ Each entry connects a design choice to the implementation and an assertion a rea
 
 **Actions and verification**
 
-[22 Guide](#22) · [23 Actions](#23) · [24 Outcomes](#24) · [25 Home](#25) · [26 Scoring](#26) · [27 Vision-assisted retrieval](#27)
+[22 Guide](#22) · [23 Actions](#23) · [24 Outcomes](#24) · [25 Home](#25) · [26 Scoring](#26) · [27 Vision-assisted retrieval](#27) · [28 Full-library evaluation](#28)
 
 ## 01
 
@@ -295,3 +295,15 @@ I remembered the arrows and blue box in the [architecture diagram](../assets/arc
 **Result** On [12 searches over four public images](evaluation-results.md#vision-assisted-retrieval), the correct image ranked first 3 times with text alone, 6 with the original descriptions and 10 after asking for objects, colors and layout. I revised the prompt after seeing the first results, so this is a development check. Two concept searches still failed.
 
 The strongest reason to keep the two sources separate came from a mistake. The model described a white square in each row of the [feedback chart](../assets/evaluation-summary.png). Only the first row has one. In a [live Ask replay](../next/api/eval/vision-answers-2026-12-17.json), Ask offered the chart without citing a count. For the architecture question it found the image and cited “PostgreSQL 17” from OCR.
+
+## 28
+
+**Does visual retrieval still help when every screenshot has a description?**
+
+The [first trial](#27) used four public illustrations. In a library of 80 originals, a new description can help locate the right screenshot or make a competitor look more relevant. I froze 80 appearance queries and 79 text queries before refreshing the library. I compared the same targets with the same search code and query vectors as visual coverage went from 5 to 80.
+
+[Implementation](../next/api/eval/library_probes.py) · [Test](../next/api/tests/test_library_retrieval.py) · [Scoring](../next/api/eval/library_retrieval.py) · [Aggregate results](../next/api/eval/library-retrieval-2026-12-17.json)
+
+**Result** The intended screenshot ranked first in 141 of 159 searches, up from 120. It appeared in the top five in 157, up from 148. One target fell from first to third when a competing image gained both word and similarity matches. [The breakdown](evaluation-results.md#full-library-retrieval-check) also shows why three new first-place hits had no direct visual match.
+
+The appearance queries came from the same local model that later described the images, using a separate prompt. A follow-up should collect queries independently and check whether people would accept more than one result. Only aggregate counts and scores are public.

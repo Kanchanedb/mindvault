@@ -39,3 +39,6 @@ sources/
 !/next/api/eval/vision-smoke-*.json
 !/next/api/eval/vision_answers.py
 !/next/api/eval/vision-answers-*.json
+!/next/api/eval/library_retrieval.py
+!/next/api/eval/library_probes.py
+!/next/api/eval/library-retrieval-2026-12-17.json

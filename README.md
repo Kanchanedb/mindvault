@@ -12,13 +12,14 @@ MindVault turns screenshots into a searchable library on your Mac. You can open 
 
 | Start with a claim | Follow the decision, code and test | Check the outcome |
 |---|---|---|
+| Does analyzing the whole library improve search? | [One rescan, 159 fixed searches](docs/case-study.md#28) | [120 → 141 correct first results, including one regression](docs/evaluation-results.md#full-library-retrieval-check) |
 | Remember the diagram but none of its words? | [Vision-assisted retrieval and the citation boundary](docs/case-study.md#27) | [3 → 6 → 10 correct first results on 12 searches](docs/evaluation-results.md#vision-assisted-retrieval) |
 | A picture can suggest a category even if its text is missing | [How OCR and vision work together](docs/case-study.md#16) | [Check what reaches Ask](next/api/tests/test_vision_evidence.py) |
 | Two copies can hide a useful idea | [Grouping repeated slides](docs/case-study.md#08) | [Three captures, two highlights](demo/README.md) |
 | A correct number can answer the wrong question | [Checking soup versus dal](docs/case-study.md#10) | [Eight supported answers and five abstentions](docs/evaluation-results.md#what-happens-when-the-evidence-is-incomplete) |
 | Completing a task says little about its impact | [Preserving a separate review](docs/case-study.md#24) | [Four reviews across two sources](docs/evaluation-results.md#does-a-completed-task-count-as-a-useful-result) |
 
-The [map demo](demo/README.md) uses fictional captures. The [reproduction guide](docs/evaluation-results.md#checks-you-can-run) includes the inputs, expected results and limitations of each evaluation.
+The [map demo](demo/README.md) uses fictional captures. The [reproduction guide](docs/evaluation-results.md#checks-you-can-run) provides runnable public examples and explains the limits of the private-library comparison.
 
 ![From a screenshot to an outcome. Save the original, search your library, check a cited passage and review your action.](assets/capabilities.png)
 
@@ -40,7 +41,7 @@ For factual questions, MindVault uses retrieval-augmented generation (RAG). It r
 
 - [Trace a question through the architecture](docs/architecture.md) from a browser request to a cited answer.
 - [Explore six design choices](docs/design-decisions.md), including how search works without an embedding service and why a reminder differs from a commitment.
-- [Review the evaluation results](docs/evaluation-results.md) for source selection, feedback and outcome tracking. The examples use controlled data.
+- [Review the evaluation results](docs/evaluation-results.md) for source selection, feedback and outcome tracking. The public examples use controlled data. The full-library comparison shares only aggregate results.
 
 ## Run locally
 
