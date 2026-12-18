@@ -2,8 +2,8 @@ import hashlib
 import re
 import shutil
 import subprocess
+from contextlib import nullcontext
 from pathlib import Path
-
 import requests
 from .config import (
     EMBEDDING_DIMENSIONS,
@@ -67,8 +67,8 @@ def save_embedding(asset_id: str, text: str, why_saved: str = "") -> str:
     return status
 
 
-def keyword_search(query: str, limit: int = 8) -> list[dict]:
-    with connect() as connection:
+def keyword_search(query: str, limit: int = 8, *, snapshot=None) -> list[dict]:
+    with (nullcontext(snapshot) if snapshot is not None else connect()) as connection:
         return connection.execute("""
             WITH parsed AS (
                 SELECT plainto_tsquery('english', %s) AS exact_query,
@@ -106,10 +106,10 @@ def keyword_search(query: str, limit: int = 8) -> list[dict]:
         """, (query, query, query, limit)).fetchall()
 
 
-def vector_search(vector: list[float] | None, limit: int = 8) -> list[dict]:
+def vector_search(vector: list[float] | None, limit: int = 8, *, snapshot=None) -> list[dict]:
     if vector is None:
         return []
-    with connect() as connection:
+    with (nullcontext(snapshot) if snapshot is not None else connect()) as connection:
         return connection.execute("""
             SELECT s.id, s.title, s.original_name, s.extracted_text, s.why_saved, s.goal_id,
                    g.name AS goal_name, g.kind AS goal_kind, s.text_status, s.category, s.tags, s.review_status, s.embedding_status, s.imported_at,
@@ -121,8 +121,8 @@ def vector_search(vector: list[float] | None, limit: int = 8) -> list[dict]:
         """, (vector, vector, limit)).fetchall()
 
 
-def merge_search_results(keyword: list[dict], vector: list[dict], limit: int = 8) -> list[dict]:
-    """Keep all-term hits first, then use weighted text ranks within each tier."""
+def merge_search_results(keyword: list[dict], vector: list[dict], limit: int = 8, *, exact_first=True) -> list[dict]:
+    """Keep all-term hits first unless replaying the previous text order."""
     merged: dict[str, dict] = {}
     exact_matches = [item for item in keyword if item["exact_match"]]
     for rank, item in enumerate(keyword, start=1):
@@ -154,7 +154,7 @@ def merge_search_results(keyword: list[dict], vector: list[dict], limit: int = 8
     return sorted(
         merged.values(),
         key=lambda item: (
-            item["match_type"] == "exact",
+            exact_first and item["match_type"] == "exact",
             item["fusion_score"],
             item.get("semantic_score", 0.0),
             item.get("keyword_score", 0.0),
@@ -167,7 +167,7 @@ def merge_search_results(keyword: list[dict], vector: list[dict], limit: int = 8
 def hybrid_search(query: str, limit: int = 8, *, include_visual: bool = True) -> list[dict]:
     """Return relevant matches after removing generic library-question wording."""
     search_query = normalize_search_query(query)
-    candidate_limit = max(limit * 2, 10)
+    candidate_limit = search_candidate_limit(limit)
     keyword = keyword_search(search_query, candidate_limit)
     embedding = embed(search_query)
     vector = vector_search(embedding, candidate_limit)
@@ -176,6 +176,10 @@ def hybrid_search(query: str, limit: int = 8, *, include_visual: bool = True) ->
     visual = visual_search(search_query, embedding, candidate_limit)
     text = merge_search_results(keyword, vector, len(keyword) + len(vector))
     return blend_visual_results(text, visual, limit, RRF_RANK_CONSTANT)
+
+
+def search_candidate_limit(limit: int) -> int:
+    return max(limit * 2, 10)
 
 
 def proactive_connection() -> dict:

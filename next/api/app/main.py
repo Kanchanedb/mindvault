@@ -18,7 +18,7 @@ from .actions import router as action_router
 from .analytics import library_analytics
 from .ask import answer_from_library
 from .briefing import daily_briefing
-from . import category_discovery
+from . import category_discovery, human_evaluation
 from .category_enrichment import draft_rules, examples_for
 from .category_management import (
     CategoryAction, check_alias, manage, overview, refresh_renamed_profile, undo_merge, valid_name,
@@ -66,7 +66,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="MindVault API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 app.include_router(action_router)
-
+app.include_router(human_evaluation.router)
 
 @app.middleware("http")
 async def protect_local_api(request: Request, call_next):

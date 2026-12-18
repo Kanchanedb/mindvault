@@ -2,7 +2,7 @@
 
 A second photo of a useful slide shouldn't push a different idea out of view. A real cooking time can still answer the wrong question. And finishing an experiment says little about its outcome. These are three ways a screenshot library can look successful while giving the wrong impression.
 
-[Investigate three search failures](#29) · [Check a full-library rescan](#28) · [Find a diagram by appearance](#27) · [Group a duplicate](#08) · [Check a citation](#10) · [Review an outcome](#24) · [Catch a scoring error](#26)
+[Test searches written from memory](#30) · [Investigate three search failures](#29) · [Check a full-library rescan](#28) · [Find a diagram by appearance](#27) · [Group a duplicate](#08) · [Check a citation](#10) · [Review an outcome](#24) · [Catch a scoring error](#26)
 
 **December 17, 2026** · [Build journal](build-journal.md) · [Repeat the evaluations](evaluation-results.md#checks-you-can-run) · [Run the tests](../next/README.md#tests-and-build)
 
@@ -22,7 +22,7 @@ Each entry connects a design choice to the implementation and an assertion a rea
 
 **Actions and verification**
 
-[22 Guide](#22) · [23 Actions](#23) · [24 Outcomes](#24) · [25 Home](#25) · [26 Scoring](#26) · [27 Vision-assisted retrieval](#27) · [28 Full-library evaluation](#28) · [29 Ranking fixes](#29)
+[22 Guide](#22) · [23 Actions](#23) · [24 Outcomes](#24) · [25 Home](#25) · [26 Scoring](#26) · [27 Vision-assisted retrieval](#27) · [28 Full-library evaluation](#28) · [29 Ranking fixes](#29) · [30 Human searches](#30)
 
 ## 01
 
@@ -319,3 +319,13 @@ I gave all-term text matches consistent priority and protected agreement between
 [Implementation](../next/api/app/visual_retrieval.py) · [Text ranking](../next/api/app/services.py#L124-L165) · [Test](../next/api/tests/test_ranking_replay.py) · [Aggregate results](../next/api/eval/ranking-replay-2026-12-17.json)
 
 **Result** On the [159-query replay](evaluation-results.md#ranking-replay), both paths put 151 targets first, up from 141. All 159 reached the top five. The regression returned to first place. Eight targets still ranked below first. The reconstructed baseline matched the published metrics, but the original private query files had been deleted. These are development results on one library.
+
+## 30
+
+**Would the ranking fix help if I searched from memory?**
+
+The previous replay tested the same searches that helped me fix the ranking. I wanted to separate what I remember from what the model wrote about a screenshot. The pilot locks 12 searches before showing the first image. I can then mark several acceptable originals per search in an unranked gallery. Both rankings use the same candidates within each path.
+
+[Implementation](../next/api/app/human_evaluation.py) · [Scorer](../next/api/app/evaluation_ranking.py) · [Test](../next/api/tests/test_human_evaluation.py) · [Ranking checks](../next/api/tests/test_evaluation_ranking.py) · [Protocol and limits](human-evaluation.md)
+
+**Result** The [synthetic workflow](../next/api/eval/human_workflow.py) passed with 12 invented searches over eight records. It kept three unidentified searches visible in the totals. [Human results are pending](evaluation-results.md#independently-written-searches). A single owner can test the wording they actually use. A broader claim would require other people and libraries.

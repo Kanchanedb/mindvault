@@ -6,6 +6,12 @@ The public repository started with a [curated snapshot](https://github.com/Kanch
 
 ## December 17, 2026
 
+### Write the searches before seeing the pictures
+
+The replay was useful for finding bugs. I used those same searches to adjust the ranking, so a perfect top-five score leaves a question open. Would I retrieve the right screenshot using the words I remember?
+
+The [new pilot](case-study.md#30) saves 12 searches before showing any originals. I can mark more than one acceptable image without seeing the rankings. The [synthetic run](human-evaluation.md#verify-the-setup) passed. The first human comparison is still pending.
+
 ### Two identical scores hid different misses
 
 I traced the [regression after the rescan](case-study.md#28). Ask and Library each missed two targets in their top five, but only one miss was shared. I tried giving Ask more candidates. That swapped one miss for another. The [ranking change](case-study.md#29) keeps the existing candidate limits and gives more weight to agreement across search methods.

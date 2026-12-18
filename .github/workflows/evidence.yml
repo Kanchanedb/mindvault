@@ -44,6 +44,7 @@ jobs:
           python -m eval.recommendation_quality
           python -m eval.action_workflow
           python -m eval.vision_retrieval
+          python -m eval.human_workflow
       - name: Check grouping, render Home and build both interfaces
         run: |
           python demo/fixture.py --check

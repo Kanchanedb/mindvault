@@ -1,6 +1,12 @@
 # What the checks show
 
-[Ranking replay](#ranking-replay) · [80-screenshot comparison](#full-library-retrieval-check) · [Four public images](#vision-assisted-retrieval) · [Three live Ask replies](#where-the-answer-came-from) · [Repeat the evaluations](#checks-you-can-run)
+[Human search pilot](#independently-written-searches) · [Ranking replay](#ranking-replay) · [80-screenshot comparison](#full-library-retrieval-check) · [Four public images](#vision-assisted-retrieval) · [Three live Ask replies](#where-the-answer-came-from) · [Repeat the evaluations](#checks-you-can-run)
+
+## Independently written searches
+
+**Collection is ready. Human scores are pending.** [Decision 30](case-study.md#30) separates writing, labeling and scoring. The owner saves 12 searches from memory before seeing a gallery and chooses all acceptable originals before seeing any rankings. The [protocol](human-evaluation.md) defines first-place hits as the primary outcome and tracks regressions, unidentified targets and different top-five misses across Library and Ask.
+
+The [workflow check](../next/api/eval/human_workflow.py) passed on invented inputs in a disposable database. It exercises the evaluation machinery. The 159 searches below remain development evidence.
 
 ## Ranking replay
 
@@ -189,6 +195,7 @@ Wait for `pg_isready` to report “accepting connections” before continuing. R
 export MINDVAULT_EVAL_DATABASE_URL=postgresql://postgres:fixture-only@127.0.0.1:55438/postgres
 .venv/bin/python -m eval.action_workflow
 .venv/bin/python -m eval.vision_retrieval
+.venv/bin/python -m eval.human_workflow
 ```
 
 Ask additionally requires a local Ollama server at `127.0.0.1:11434`. With Ollama running, install the two models and run the questions.

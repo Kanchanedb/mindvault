@@ -1,17 +1,19 @@
 """Find previously analyzed originals. Generated text is a retrieval hint only."""
 
+from contextlib import nullcontext
+
 from .config import OLLAMA_EMBED_MODEL
 from .database import connect
 
 MIN_VISUAL_SIMILARITY = 0.70
 
 
-def visual_search(query: str, vector: list[float] | None, limit: int) -> list[dict]:
+def visual_search(query: str, vector: list[float] | None, limit: int, *, snapshot=None) -> list[dict]:
     # Only compare vectors produced by the same embedding family. Analyzed
     # screenshots remain searchable by their stored words when Ollama is down.
     if OLLAMA_EMBED_MODEL not in {"nomic-embed-text", "nomic-embed-text:latest"}:
         vector = None
-    with connect() as connection:
+    with (nullcontext(snapshot) if snapshot is not None else connect()) as connection:
         return connection.execute("""
             WITH terms AS (
                 SELECT tsvector_to_array(to_tsvector('english', %s)) AS wanted
@@ -42,7 +44,8 @@ def visual_search(query: str, vector: list[float] | None, limit: int) -> list[di
         """, (query, vector, MIN_VISUAL_SIMILARITY, limit)).fetchall()
 
 
-def blend_visual_results(text: list[dict], visual: list[dict], limit: int, rank_constant: int) -> list[dict]:
+def blend_visual_results(text: list[dict], visual: list[dict], limit: int, rank_constant: int,
+                         *, supported_first=True) -> list[dict]:
     """Combine independent ranks once per original, protecting exact text matches."""
     if not visual:
         return text[:limit]
@@ -78,7 +81,7 @@ def blend_visual_results(text: list[dict], visual: list[dict], limit: int, rank_
         # A larger visual weight alone can otherwise displace the leader of
         # both text rankings even when its visual words also match the query.
         text_leader = item.get("keyword_rank") == item.get("semantic_rank") == 1
-        has_support = str(item["id"]) in supported
+        has_support = supported_first and str(item["id"]) in supported
         return item["match_type"] == "exact", text_leader and has_support, has_support, item["fusion_score"]
 
     return sorted(results.values(), key=priority, reverse=True)[:limit]

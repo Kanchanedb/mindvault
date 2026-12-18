@@ -9,6 +9,7 @@ import { PossibleImages, VisualMatch } from './VisualMatch'
 import ManageCategories from './ManageCategories'
 import { useCategoryIdeas } from './CategoryIdeas'
 import ProductEvolution from './ProductEvolution'
+import HumanEvaluation from './HumanEvaluation'
 import ActivityHistory from './ActivityHistory'
 import { ActionProvider, ActionsPage, UseIdea } from './Actions'
 import homeIcon from './icons/home.svg'
@@ -27,7 +28,7 @@ const navigation = [
 
 function libraryRoute() {
   const [page, topicId] = window.location.hash.slice(1).split('/')
-  const view = ['library', 'map', 'categories', 'ask', 'actions', 'analytics', 'evolution'].includes(page) ? page : 'home'
+  const view = ['library', 'map', 'categories', 'ask', 'actions', 'analytics', 'evolution', 'evaluation'].includes(page) ? page : 'home'
   return { view, topicId: view === 'map' ? topicId || null : null }
 }
 
@@ -377,6 +378,7 @@ function SignIn({ configured, onLogin }) {
 export default function App() {
   const [authState, setAuthState] = useState('checking')
   const [{ view, topicId }, setRoute] = useState(libraryRoute)
+  const evaluating = view === 'evaluation'
   const [assets, setAssets] = useState([])
   const [librarySummary, setLibrarySummary] = useState({ total_count: 0, library_total_count: 0, category_count: 0, page: 1, page_size: 24, page_count: 0 })
   const [categories, setCategories] = useState([])
@@ -601,15 +603,17 @@ export default function App() {
       setSuggestionPreview(null)
       return
     }
+    // A direct evaluation link should open without preloading search results or suggestions.
+    if (evaluating) return
     loadAssets('', 1).catch(error => setNotice(error.message))
     loadTopics(); loadCategories().catch(error => setNotice(error.message)); loadGoals().catch(error => setNotice(error.message))
-  }, [authState])
+  }, [authState, evaluating])
 
   useEffect(() => {
-    if (authState !== 'signed-in') return undefined
+    if (authState !== 'signed-in' || evaluating) return undefined
     const timer = setTimeout(() => loadAssets(query).catch(error => setNotice(error.message)), 180)
     return () => clearTimeout(timer)
-  }, [query, categoryFilter, sortOrder, page, selectedGoalId, authState])
+  }, [query, categoryFilter, sortOrder, page, selectedGoalId, authState, evaluating])
 
   useEffect(() => {
     if (view !== 'library' || authState !== 'signed-in') {
@@ -779,7 +783,7 @@ export default function App() {
           <button key={page} className={activeSection === page ? 'nav-item active' : 'nav-item'}
             aria-current={activeSection === page ? 'page' : undefined} onClick={() => navigate(page)}>
             <img src={icon} alt="" /> {label}
-            {page === 'library' && <b>{total}</b>}
+            {page === 'library' && !evaluating && <b>{total}</b>}
           </button>
         ))}
       </nav>
@@ -793,17 +797,20 @@ export default function App() {
 
     <main className="main-area">
       <header className="topbar">
-        {home ? <h1>Today</h1> : <div>
+        {home ? <h1>Today</h1> : evaluating ? <div>
+          <span className="micro">PRIVATE PILOT</span>
+          <h1>Search evaluation</h1>
+        </div> : <div>
           <span className="micro">{view === 'evolution' ? 'MINDVAULT · VISUAL GUIDE' : 'YOUR SCREENSHOT LIBRARY'}</span>
           <h1>{view === 'evolution' ? 'Product evolution' : view === 'categories' ? 'Manage categories' : view === 'actions' ? 'Actions' : view === 'analytics' ? 'Library analytics' : (view === 'library' || view === 'map') ? 'Your screenshot library.' : 'Ask your library.'}</h1>
         </div>}
         <div className="topbar-actions">
-          <button className="primary-button" onClick={startCapture} disabled={busy}>
+          {!evaluating && <button className="primary-button" onClick={startCapture} disabled={busy}>
             <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M2 8h12M8 2v12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
             Add screenshots
-          </button>
+          </button>}
           {!home && <button className="plain-button" onClick={logout}>Sign out</button>}
         </div>
         <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp,.zip,application/zip" multiple hidden
@@ -827,7 +834,9 @@ export default function App() {
         </form>
       </dialog>
 
-      {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
+      {!evaluating && notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
+
+      {evaluating && <HumanEvaluation api={api} />}
 
       {view === 'actions' && <ActionsPage />}
 
@@ -934,7 +943,10 @@ export default function App() {
         graph={topicLoading ? null : topicData} mapError={topicError} refreshGraph={loadTopics}
         onOpen={openSource} onBrowse={(term, category) => navigate('library', null, term, { category })} />}
       <footer>
-        {view !== 'evolution' && <button className="link-button story-link" onClick={() => navigate('evolution')}>Product evolution</button>}
+        <div className="footer-links">
+          {view !== 'evolution' && <button className="link-button story-link" onClick={() => navigate('evolution')}>Product evolution</button>}
+          {!evaluating && <button className="link-button story-link" onClick={() => navigate('evaluation')}>Search evaluation</button>}
+        </div>
         {home ? <button className="plain-button" onClick={logout}>Sign out</button>
           : 'MindVault · A local learning prototype · AI suggestions are interpretations, not your beliefs'}
       </footer>
