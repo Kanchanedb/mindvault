@@ -21,15 +21,15 @@ class SearchTests(unittest.TestCase):
         vector.assert_called_once_with([1.0], 10)
         visual.assert_called_once_with("recipes", [1.0], 10)
 
-    def test_keyword_and_semantic_search_are_fused_with_semantics_slightly_favored(self):
+    def test_all_terms_first_then_semantic_over_partial_keyword(self):
         keyword = [
             {"id": "broad", "exact_match": False, "score": 0.2, "original_name": "broad.png"},
             {"id": "exact", "exact_match": True, "exact_score": 0.1, "score": 0.1, "original_name": "exact.png"},
         ]
         vector = [{"id": "semantic", "score": 0.92, "original_name": "semantic.png"}]
         result = services.merge_search_results(keyword, vector, limit=5)
-        self.assertEqual([item["id"] for item in result], ["semantic", "broad", "exact"])
-        self.assertEqual(result[0]["match_type"], "semantic")
+        self.assertEqual([item["id"] for item in result], ["exact", "semantic", "broad"])
+        self.assertEqual(result[1]["match_type"], "semantic")
 
     def test_semantic_rank_boosts_a_keyword_match_found_by_both_methods(self):
         keyword = [

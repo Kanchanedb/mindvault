@@ -42,3 +42,4 @@ sources/
 !/next/api/eval/library_retrieval.py
 !/next/api/eval/library_probes.py
 !/next/api/eval/library-retrieval-2026-12-17.json
+!/next/api/eval/ranking-replay-2026-12-17.json

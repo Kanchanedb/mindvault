@@ -6,6 +6,12 @@ The public repository started with a [curated snapshot](https://github.com/Kanch
 
 ## December 17, 2026
 
+### Two identical scores hid different misses
+
+I traced the [regression after the rescan](case-study.md#28). Ask and Library each missed two targets in their top five, but only one miss was shared. I tried giving Ask more candidates. That swapped one miss for another. The [ranking change](case-study.md#29) keeps the existing candidate limits and gives more weight to agreement across search methods.
+
+On the [reconstructed replay](evaluation-results.md#ranking-replay), all 159 targets reached the top five. Eight still ranked below first. The next check needs independently written queries and visually similar distractors.
+
 ### What changed after scanning the whole library?
 
 I [replayed 159 searches](case-study.md#28) while taking visual coverage from five screenshots to all 80. The intended original moved up on 29 searches and down on one. That single regression was instructive. The original led both text rankings, yet another image gained enough visual support to pass it.

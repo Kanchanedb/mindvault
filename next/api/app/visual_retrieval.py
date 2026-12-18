@@ -47,11 +47,13 @@ def blend_visual_results(text: list[dict], visual: list[dict], limit: int, rank_
     if not visual:
         return text[:limit]
     results = {str(row["id"]): dict(row) for row in text}
+    supported = set()
     for rank, candidate in enumerate(visual, 1):
         row = dict(candidate)
         context = row.pop("visual_context")
         terms, similar = row.pop("by_terms"), row.pop("by_similarity")
-        full = row.pop("hits") == row.pop("term_count")
+        hits = row.pop("hits")
+        full = hits == row.pop("term_count")
         row.pop("similarity")
         method = "both" if terms and similar else "terms" if terms else "similarity"
         # A single visual signal sits between a broad keyword hit and text
@@ -61,6 +63,10 @@ def blend_visual_results(text: list[dict], visual: list[dict], limit: int, rank_
         if key not in results:
             results[key] = dict(row, match_type="visual", fusion_score=0.0)
         item = results[key]
+        # Partial text hits can collect two votes. Give a multiword visual
+        # match comparable protection only with a second supporting signal.
+        if terms and hits >= 2 and (similar or "keyword_rank" in item):
+            supported.add(key)
         item["visual_match"] = {
             "method": method, "description": context["description"],
             "topics": context.get("topics", []), "titles": context.get("titles", []),
@@ -68,6 +74,11 @@ def blend_visual_results(text: list[dict], visual: list[dict], limit: int, rank_
         item["fusion_score"] += weight / (rank_constant + rank)
         item["match_score"] = item["fusion_score"]
 
-    return sorted(results.values(), key=lambda item: (
-        item["match_type"] == "exact", item["fusion_score"],
-    ), reverse=True)[:limit]
+    def priority(item):
+        # A larger visual weight alone can otherwise displace the leader of
+        # both text rankings even when its visual words also match the query.
+        text_leader = item.get("keyword_rank") == item.get("semantic_rank") == 1
+        has_support = str(item["id"]) in supported
+        return item["match_type"] == "exact", text_leader and has_support, has_support, item["fusion_score"]
+
+    return sorted(results.values(), key=priority, reverse=True)[:limit]

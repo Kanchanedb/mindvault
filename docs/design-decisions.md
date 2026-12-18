@@ -22,7 +22,7 @@ Appending generated descriptions to the OCR field would allow a visual guess to 
 
 You might remember the word “simmer” or just the idea of a quick dinner. [Hybrid search](../next/api/app/services.py) ranks keyword and semantic matches separately, then combines their positions. That lets a title or tag contribute even when the screenshot uses different words.
 
-For [vision-assisted retrieval](case-study.md#27), I added one more ranking for analyzed images. It uses words in generated descriptions, topics and titles, plus similarity to a description embedding. An exact text hit takes precedence over a competing generated title. Losing the embedding service still leaves both kinds of words searchable.
+For [vision-assisted retrieval](case-study.md#27), I added one more ranking for analyzed images. It uses words in generated descriptions, topics and titles, plus similarity to a description embedding. A match for every indexed query term takes priority even when there is no visual candidate. [The ranking replay](case-study.md#29) shows why this matters. Losing the embedding service still leaves both kinds of words searchable.
 
 The [paired checks](evaluation-results.md#vision-assisted-retrieval) show what this costs. A paraphrase can miss a relevant image. A plausible but incorrect generated title can bring an unrelated screenshot into second place.
 

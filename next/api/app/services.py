@@ -122,7 +122,7 @@ def vector_search(vector: list[float] | None, limit: int = 8) -> list[dict]:
 
 
 def merge_search_results(keyword: list[dict], vector: list[dict], limit: int = 8) -> list[dict]:
-    """Fuse keyword and semantic ranks, favoring semantic relevance slightly."""
+    """Keep all-term hits first, then use weighted text ranks within each tier."""
     merged: dict[str, dict] = {}
     exact_matches = [item for item in keyword if item["exact_match"]]
     for rank, item in enumerate(keyword, start=1):
@@ -154,6 +154,7 @@ def merge_search_results(keyword: list[dict], vector: list[dict], limit: int = 8
     return sorted(
         merged.values(),
         key=lambda item: (
+            item["match_type"] == "exact",
             item["fusion_score"],
             item.get("semantic_score", 0.0),
             item.get("keyword_score", 0.0),

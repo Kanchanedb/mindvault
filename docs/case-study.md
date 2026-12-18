@@ -2,7 +2,7 @@
 
 A second photo of a useful slide shouldn't push a different idea out of view. A real cooking time can still answer the wrong question. And finishing an experiment says little about its outcome. These are three ways a screenshot library can look successful while giving the wrong impression.
 
-[Check a full-library rescan](#28) · [Find a diagram by appearance](#27) · [Group a duplicate](#08) · [Check a citation](#10) · [Review an outcome](#24) · [Catch a scoring error](#26)
+[Investigate three search failures](#29) · [Check a full-library rescan](#28) · [Find a diagram by appearance](#27) · [Group a duplicate](#08) · [Check a citation](#10) · [Review an outcome](#24) · [Catch a scoring error](#26)
 
 **December 17, 2026** · [Build journal](build-journal.md) · [Repeat the evaluations](evaluation-results.md#checks-you-can-run) · [Run the tests](../next/README.md#tests-and-build)
 
@@ -22,7 +22,7 @@ Each entry connects a design choice to the implementation and an assertion a rea
 
 **Actions and verification**
 
-[22 Guide](#22) · [23 Actions](#23) · [24 Outcomes](#24) · [25 Home](#25) · [26 Scoring](#26) · [27 Vision-assisted retrieval](#27) · [28 Full-library evaluation](#28)
+[22 Guide](#22) · [23 Actions](#23) · [24 Outcomes](#24) · [25 Home](#25) · [26 Scoring](#26) · [27 Vision-assisted retrieval](#27) · [28 Full-library evaluation](#28) · [29 Ranking fixes](#29)
 
 ## 01
 
@@ -48,7 +48,7 @@ Keep the original alongside extracted text. It costs disk space, but a reader ca
 
 **What if I forget the wording?**
 
-Combine keyword and vector ranks in one local library. A semantic match can outrank a literal match, so the original must stay accessible.
+Combine keyword and vector ranks in one local library. In the early ranking, a semantic hit could outrank a match for every word. [Decision 29](#29) revisits this rule.
 
 [Implementation](../next/api/app/services.py) · [Test](../next/api/tests/test_services.py#L13-L50)
 
@@ -307,3 +307,15 @@ The [first trial](#27) used four public illustrations. In a library of 80 origin
 **Result** The intended screenshot ranked first in 141 of 159 searches, up from 120. It appeared in the top five in 157, up from 148. One target fell from first to third when a competing image gained both word and similarity matches. [The breakdown](evaluation-results.md#full-library-retrieval-check) also shows why three new first-place hits had no direct visual match.
 
 The appearance queries came from the same local model that later described the images, using a separate prompt. A follow-up should collect queries independently and check whether people would accept more than one result. Only aggregate counts and scores are public.
+
+## 29
+
+**How could two search paths score 157 out of 159 and miss different screenshots?**
+
+I reconstructed the searches from [the library rescan](#28) and compared the target for each query. Ask and Library shared one text miss. Their other misses involved different images because Ask builds a smaller candidate list. A separate target had slipped from first to third despite leading both text rankings.
+
+I gave all-term text matches consistent priority and protected agreement between both text rankings and the visual words. A multiword visual match can also move ahead of partial matches when a keyword hit or visual similarity supports it. A generated guess can still be wrong, so these signals only affect retrieval.
+
+[Implementation](../next/api/app/visual_retrieval.py) · [Text ranking](../next/api/app/services.py#L124-L165) · [Test](../next/api/tests/test_ranking_replay.py) · [Aggregate results](../next/api/eval/ranking-replay-2026-12-17.json)
+
+**Result** On the [159-query replay](evaluation-results.md#ranking-replay), both paths put 151 targets first, up from 141. All 159 reached the top five. The regression returned to first place. Eight targets still ranked below first. The reconstructed baseline matched the published metrics, but the original private query files had been deleted. These are development results on one library.

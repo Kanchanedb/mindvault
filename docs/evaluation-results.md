@@ -1,6 +1,51 @@
 # What the checks show
 
-[80-screenshot comparison](#full-library-retrieval-check) · [Four public images](#vision-assisted-retrieval) · [Three live Ask replies](#where-the-answer-came-from) · [Repeat the evaluations](#checks-you-can-run)
+[Ranking replay](#ranking-replay) · [80-screenshot comparison](#full-library-retrieval-check) · [Four public images](#vision-assisted-retrieval) · [Three live Ask replies](#where-the-answer-came-from) · [Repeat the evaluations](#checks-you-can-run)
+
+## Ranking replay
+
+**The two search paths had the same score and missed different pictures.** After the [full-library rescan](#full-library-retrieval-check), Ask and Library each placed 157 of 159 targets in their first five results. Comparing the searches individually revealed one shared text miss and a different appearance miss on each path.
+
+[Decision 29](case-study.md#29) · [Paired counts and scores](../next/api/eval/ranking-replay-2026-12-17.json) · [Synthetic regression tests](../next/api/tests/test_ranking_replay.py) · [Report checks](../scripts/test_ranking_replay.py)
+
+### What moved
+
+| Target on 80 unchanged screenshots | Before | After |
+|---|---:|---:|
+| Appearance queries, first | 71/80 | 75/80 |
+| Text queries, first | 70/79 | 76/79 |
+| All queries, first | 141/159 (88.7%) | 151/159 (95.0%) |
+| All queries, top five | 157/159 (98.7%) | 159/159 (100%) |
+
+The table applies to both paths. Each query counts once. In Ask, 12 targets moved up and 147 kept the same rank. In Library, 11 moved up and 148 kept the same rank. No target fell within the measured top-five bands. Mean reciprocal rank at five rose from 0.9271 to 0.9706 for Ask and from 0.9263 to 0.9714 for Library. **Eight targets still ranked below first.** This check measures retrieval before generating an answer.
+
+### Why the failures occurred
+
+| Failure pattern | What the trace showed | Result after the change |
+|---|---|---|
+| Previously reported regression | Both text rankings put the target first. It matched visual words too. Two other pictures gained a larger bonus from visual similarity. | Third to first in both paths |
+| Shared text miss | The only match for all the query terms had a semantic score below the cutoff. With no visual candidates, the old code skipped its all-term priority. | Sixth to first in both paths |
+| Appearance miss in Ask | The target matched every visual term and had high visual similarity. Its text vector ranked eleventh, just outside the ten candidates Ask drew from that list. | Seventh to fourth in Ask. It stayed fifth in Library. |
+| Appearance miss in Library | A partial keyword hit also matched six of ten visual stems. Library’s wider candidate lists let several weaker partial matches accumulate both text contributions. | Sixth to first in Library and third to first in Ask |
+
+I tried widening Ask’s candidate lists in a local comparison. That changed which picture was missed. I kept the existing limits and [changed the ranking order](architecture.md#how-visual-clues-affect-ranking). The semantic thresholds stayed fixed. Generated descriptions still stay out of the answer prompt and citations.
+
+### How to interpret the replay
+
+The previous run retained aggregate figures and removed its private query files. I regenerated the 80 appearance queries with the [recorded local prompt, preview size and seed](../next/api/eval/library_probes.py) and rebuilt 79 queries from the middle of saved OCR. The [prior code](https://github.com/Kanchanedb/mindvault/tree/8d675bad60a97f1533616577c691e31a4ff0d92b/next/api/app) reproduced every published post-rescan metric by group and search path. One reconstructed case also matched the reported first-to-third ranking pattern. Aggregate agreement cannot prove every original phrase was identical.
+
+For this comparison I held the regenerated queries, target originals, query embeddings and stored library fixed. I examined several ranking choices on these examples, so these are development results. The same model family generated the appearance probes and the indexed descriptions. The [scorer](../next/api/eval/library_retrieval.py) treats ranks beyond fifth as tied misses. The public report contains only numeric summaries.
+
+**Separate text check.** Before selecting the final ranking, I took the first five eligible words from each screenshot’s OCR, skipping short or duplicate queries. Of 77 additional searches, first-place hits rose from 72 to 76. All 77 stayed in the top five. This tests different phrases on the same images. Independently written visual searches on a new collection are still needed.
+
+**Other checks.** Replaying the saved [four public diagrams](#vision-assisted-retrieval) left all twelve vision-assisted target ranks unchanged, including two misses. The [three live citation checks](../next/api/eval/vision_answers.py) and [thirteen factual questions](../next/api/eval/ask_quality.py) passed. Those checks cover a small set of known examples.
+
+To run the public failure examples and verify the aggregate arithmetic from the repository root, use the [installed API environment](../next/README.md#first-time-setup).
+
+```sh
+(cd next/api && .venv/bin/python -m unittest discover -s tests -p 'test_ranking_replay.py' -v)
+python3 -m unittest discover -s scripts -p 'test_ranking_replay.py' -v
+```
 
 ## Full-library retrieval check
 
@@ -20,8 +65,8 @@ Across the 159 searches, 29 targets rose, 129 stayed in the same rank band and o
 
 ### Which searches changed?
 
-- **Appearance.** Thirteen new first-place hits and one loss gave a net gain of twelve. In the one regression the target fell from first to third. It led both text rankings, but the new winner matched visual terms and visual similarity. The target qualified only on visual terms. The [ranker](../next/api/app/visual_retrieval.py) gives agreement a larger weight.
-- **Saved words.** Nine searches gained first place. In the Ask replay, six of those winners matched the visual analysis directly. The other three had no visual match. When any visual candidate qualifies, the ranker promotes all-term text matches. That rule can reorder screenshots even if the winner only matched text.
+- **Appearance.** Thirteen new first-place hits and one loss gave a net gain of twelve. In the one regression the target fell from first to third. It led both text rankings, but the new winner matched visual terms and visual similarity. The target qualified only on visual terms. The [ranker at that revision](https://github.com/Kanchanedb/mindvault/blob/8d675bad60a97f1533616577c691e31a4ff0d92b/next/api/app/visual_retrieval.py) gave agreement a larger weight.
+- **Saved words.** Nine searches gained first place. In the Ask replay, six of those winners matched the visual analysis directly. The other three had no visual match. At that revision, the ranker promoted all-term text matches only when a visual candidate qualified. That rule can reorder screenshots even if the winner only matched text.
 - **Text overlap.** After recording the baseline, I checked the distinct English word stems shared by each normalized appearance query and its target’s OCR. Some overlap occurred in 73 of 80 queries. With less than half the stems shared, first-place hits rose from 29 to 40 out of 48. With half or more shared, they rose from 30 to 31 out of 32. This exploratory breakdown helps explain where the gains occurred.
 
 ### How the comparison worked
