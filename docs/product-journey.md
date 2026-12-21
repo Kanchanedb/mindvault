@@ -24,7 +24,7 @@ The cook saves a screenshot that says “Simmer for 15 min” and adds a note to
 
 On Sunday, the cook remembers a blue bowl, but the word “bowl” never appears in the recipe.
 
-**Decision** Search OCR and notes alongside the saved image description, topics and possible titles. Compare the query with separate text and description embeddings. Show which results used visual clues.
+**Decision** For [search by meaning](architecture.md#how-embeddings-work), Ollama runs nomic-embed-text to create an embedding of the recipe and note. With vision enabled, the description and topics get a separate embedding. PostgreSQL stores both with pgvector. The local pg_pinecone index covers only the recipe and note. MindVault labels visual matches such as “blue bowl.”
 
 **Trade-off** A similar recipe may rank highly. Opening the screenshot helps confirm which one the cook saved.
 

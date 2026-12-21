@@ -48,7 +48,9 @@ Keep the original alongside extracted text. It costs disk space, but a reader ca
 
 **What if I forget the wording?**
 
-Combine keyword and vector ranks in one local library. In the early ranking, a semantic hit could outrank a match for every word. [Decision 29](#29) revisits this rule.
+Combine keyword and semantic rankings in one local library. [Ollama runs nomic-embed-text](../next/api/app/services.py#L45-L67) to embed the screenshot text and note together. PostgreSQL stores each embedding in a pgvector column. A [local pg_pinecone index](../next/api/app/database.py#L374-L383) supports cosine similarity search on that column.
+
+In the early ranking, a semantic hit could outrank a match for every word. [Decision 29](#29) revisits this rule.
 
 [Implementation](../next/api/app/services.py) · [Test](../next/api/tests/test_services.py#L13-L50)
 

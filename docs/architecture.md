@@ -6,9 +6,51 @@ A Mac hosts one library. Safari on an iPhone can reach that same library over ho
 
 ## From import to retrieval
 
-1. The [import handler](../next/api/app/main.py) checks an upload, looks for duplicates and saves the original. [Tesseract](../next/api/app/services.py) extracts text. The owner can correct a misread number or add a note without changing the image.
-2. [PostgreSQL](../next/api/app/database.py) stores metadata, extracted text and links to categories and goals. Full-text indexes support word searches. The optional local embedding model adds vectors for semantic matches. A missing vector leaves the text searchable.
-3. [Hybrid search](../next/api/app/services.py) combines keyword and vector rankings. A [topic search](../next/api/app/topic_search.py) can also surface items related to a goal. A goal filter shows explicit links. Clear the filter to find a relevant item you never filed.
+The [import handler](../next/api/app/main.py#L608-L647) checks the file, skips duplicates and saves the original on disk. [Tesseract](../next/api/app/services.py#L31-L42) reads the words. PostgreSQL 17 stores the editable text, the owner’s note, metadata and links to categories and goals. Correcting “15 min” or adding “Try this on Sunday” leaves the original intact.
+
+The [architecture diagram above](../assets/architecture.png) illustrates why MindVault keeps two embeddings. OCR reads **PostgreSQL 17**. Optional image analysis describes the **blue box and arrows**. Either clue can lead back to the same screenshot.
+
+```mermaid
+flowchart TD
+    image["Original screenshot"] --> ocr["Tesseract OCR"]
+    image --> vision["Qwen3-VL 4B (optional)"]
+    ocr --> text["Extracted text + optional note"]
+    vision --> clues["Description + topics"]
+    vision --> titles["Possible titles"]
+
+    text --> keywords["Keyword search"]
+    text --> textModel["nomic-embed-text"]
+    clues --> visualModel["nomic-embed-text"]
+    clues --> visualWords["Visual word matching"]
+    titles --> visualWords
+
+    subgraph db["PostgreSQL 17 with pgvector"]
+        textVector["Text embedding<br/>embedding · vector(768)"]
+        visualVector["Visual embedding<br/>visual_embedding · vector(768)"]
+    end
+    textModel --> textVector
+    visualModel --> visualVector
+```
+
+The visual embedding represents Qwen’s description and topics. Possible titles contribute only to visual word matching. Both word searches still work on saved text when the embedding model is offline.
+
+### Hybrid search with both embeddings available
+
+**Both embeddings remain independent in PostgreSQL.** They are never concatenated into a 1,536-dimensional vector.
+
+At retrieval time, MindVault generates one query embedding, compares it against both stored embeddings independently, and combines the resulting rankings with keyword search using Weighted Reciprocal Rank Fusion.
+
+**Ingestion creates two embeddings. Retrieval produces three rankings. Fusion produces one final result list.**
+
+## How embeddings work
+
+1. **Generate** — Ollama runs [`nomic-embed-text`](../next/api/app/config.py#L12-L18) separately on the [text](../next/api/app/services.py#L45-L67) and [visual description](../next/api/app/vision.py#L67-L86). MindVault appends the note to the OCR text before taking the first 8,000 characters. Keyword search still covers the full note.
+2. **Store** — Each screenshot row can hold two independent 768-dimensional vectors, [`embedding`](../next/api/app/database.py#L161-L191) and [`visual_embedding`](../next/api/app/database.py#L361-L365). [Category profiles](../next/api/app/category_matching.py#L37-L54) use `categories.profile_embedding`.
+3. **Index** — The [local `pg_pinecone` cosine index](../next/api/app/database.py#L374-L383), `screenshots_embedding_idx`, covers only `screenshots.embedding`. PostgreSQL chooses when to use it and compares visual vectors directly. Both searches run entirely on the Mac.
+4. **Retrieve** — [Hybrid search](../next/api/app/services.py#L167-L178) uses pgvector’s cosine distance operator `<=>` for both [text similarity](../next/api/app/services.py#L109-L121) and [visual similarity](../next/api/app/visual_retrieval.py#L11-L44).
+5. **Rank** — Keyword matches and text similarity each contribute a rank. Visual words and visual similarity produce [one shared visual rank](../next/api/app/visual_retrieval.py#L47-L87). MindVault [merges matches by screenshot ID](../next/api/app/services.py#L124-L164) so each original appears once.
+
+A [topic search](../next/api/app/topic_search.py) can also surface items related to a goal. A goal filter shows explicit links. Clear the filter to find a relevant item you never filed.
 
 ## Where vision enters the pipeline
 
@@ -53,8 +95,8 @@ The signed-in [Product evolution view](../next/web/src/ProductEvolution.jsx) use
 | --- | --- |
 | [React and Vite](../next/web/) | Render search, source cards, review controls and actions. FastAPI serves the built app in local HTTPS mode. |
 | [FastAPI](../next/api/app/main.py) | Check the owner session, validate writes and coordinate the library. |
-| [PostgreSQL 17](../next/compose.yaml) | Store searchable text, vectors and feedback. The default configuration binds the database to the Mac’s loopback interface. |
-| [Local model services](../next/api/app/config.py) | Ollama provides optional embeddings and chat. [Vision](../next/api/app/vision.py) can describe selected images. |
+| [PostgreSQL 17](../next/compose.yaml) | Store text, feedback and pgvector embeddings. Provide full-text search and a local `pg_pinecone` index on screenshot text embeddings. The database listens on the Mac’s loopback interface by default. |
+| [Ollama](../next/api/app/config.py) | Run `nomic-embed-text` for embeddings, Llama 3.2 for chat and optional [Qwen3-VL](../next/api/app/vision.py) for image descriptions. |
 | Local files | Store original screenshots separately from database records. A complete backup needs both. |
 
 For setup and access limits, see the [local app guide](../next/README.md). For reasoning and trade-offs, see [design decisions](design-decisions.md).

@@ -11,7 +11,7 @@ See [architecture](../docs/architecture.md) for local processing and storage and
 - By default the Mac stores the originals, text and embeddings, and runs inference locally. Check `OLLAMA_BASE_URL` before importing anything. Overriding it can send text to the configured server.
 - Feedback, reminder dates and original-open counts stay in the same local database. Open counting starts enabled. **Analytics → Activity on this Mac** lets you pause it or clear its history.
 - [Actions and outcomes](#apply-and-track) live on the Mac. An action created from Ask includes the question and cited answer. Drafts stay in the app until you choose to copy the text.
-- PostgreSQL 17 and its `vector` and `pg_pinecone` extensions listen on `127.0.0.1:55432` only.
+- PostgreSQL 17 listens only on `127.0.0.1:55432`. The default Ollama model, `nomic-embed-text`, generates 768-dimensional embeddings. PostgreSQL stores them with pgvector (the `vector` extension). The local `pg_pinecone` cosine index covers only `screenshots.embedding`, which represents the screenshot text and optional note. No hosted Pinecone account is needed.
 - The owner password hash, signed-session key, and local TLS certificate authority are stored under `.mindvault-next/` with owner-only file permissions.
 - Safari access is limited to the Mac's Wi-Fi address and requires HTTPS and owner sign-in. This setup is for the same home Wi-Fi only. Do not configure router port forwarding or public deployment.
 

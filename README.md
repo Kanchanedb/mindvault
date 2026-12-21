@@ -37,7 +37,11 @@ Follow the [seven illustrated steps](docs/product-journey.md) or bring a non-sen
 
 ## How it works
 
-Tesseract extracts editable text. Optional Qwen3-VL analyzes the pixels and suggests a description, topics and possible titles. Library and Ask search those clues separately. Try “arrows branching from a dark blue box” on the analyzed [architecture diagram](assets/architecture.png).
+Tesseract reads the screenshot. You can correct the text and add a note while the original stays on disk. PostgreSQL 17 supports keyword search even when the local AI models are offline.
+
+For [search by meaning](docs/architecture.md#how-embeddings-work), Ollama runs `nomic-embed-text` on the Mac. It turns the text and note into one embedding, a list of 768 numbers. PostgreSQL stores these embeddings with **pgvector** and maintains a local **pg_pinecone** index for similarity search. The library uses no hosted Pinecone service.
+
+Optional Qwen3-VL analyzes the pixels and suggests a description, topics and possible titles. Library and Ask search those clues separately. Try “arrows branching from a dark blue box” on the analyzed [architecture diagram](assets/architecture.png).
 
 For factual questions, MindVault uses retrieval-augmented generation (RAG). It retrieves relevant screenshots, then checks answers against passages from screenshot text, your notes or linked goals and projects. In a [live example](next/api/eval/vision-answers-2026-12-17.json), vision found the diagram and OCR supplied “PostgreSQL 17.” Ask declined to give a monthly cost because the diagram never stated one. [Trace both paths](docs/architecture.md#where-vision-enters-the-pipeline).
 

@@ -10,7 +10,7 @@ const chapters = [
     alt: 'Tesseract reads “Simmer for 15 min” from the screenshot. A separate note says “Try this on Sunday”.',
     story: 'OCR reads the words. Optional local vision describes what’s in the image. A bowl of rice can suggest Recipes even when the screenshot has no readable text.' },
   { name: 'Index', kind: 'index',
-    alt: 'Keyword and semantic rankings come together in PostgreSQL. Each result leads back to a screenshot.',
+    alt: 'PostgreSQL finds matches by words and meaning. MindVault combines the rankings into one list of screenshots.',
     story: 'Search combines words and meaning. If local vision described the bowl, “bowl of rice” can find the screenshot even if the recipe never mentions a bowl. The result labels the visual match separately.' },
   { name: 'Connect', kind: 'graph',
     alt: 'The rice recipe belongs to Recipes and links to the Meal prep goal. Dashed lines mark possible connections to other saved meals.',
