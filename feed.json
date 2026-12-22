@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "project": "mindvault",
+  "sequence": 1,
+  "build": {
+    "date": "2026-12-17",
+    "revision": "7deb044a6c0e746e2b5e538e8d4c6eb2ece01500",
+    "run": 50226945806,
+    "decisions": 30,
+    "api": 228,
+    "web": 12,
+    "checks": 6
+  },
+  "entries": [
+    {
+      "id": "search-from-memory",
+      "date": "2026-12-22",
+      "scope": "local",
+      "title": "I searched for five screenshots from memory",
+      "note": "A change to how I rank screenshots helped on my development examples. Would it help when I used my own words? I wrote five searches before looking at the images, then marked which originals I would accept without seeing their rank.",
+      "result": {
+        "value": "4 of 5",
+        "label": "Searches with a match in the top five",
+        "detail": "Both versions put an acceptable screenshot first twice and in the top five four times. Library and Ask missed the same search. I saw no gain in this small, one-person trial. My next step is to investigate that miss.",
+        "bars": [
+          {
+            "label": "First result",
+            "count": 2,
+            "total": 5
+          },
+          {
+            "label": "Top five",
+            "count": 4,
+            "total": 5
+          }
+        ]
+      },
+      "links": [
+        {
+          "label": "Original pilot design",
+          "path": "blob/main/docs/case-study.md#30"
+        }
+      ]
+    },
+    {
+      "id": "week-02",
+      "date": "2026-12-20",
+      "scope": "public",
+      "title": "Week 2 · Can I trust the answer?",
+      "note": "I added visual descriptions so I could find a diagram by its shape and color. When I asked which database it showed, MindVault used the text in the screenshot to cite PostgreSQL 17. That separation matters when a model misreads the image.",
+      "links": [
+        {
+          "label": "Visual search",
+          "path": "blob/main/docs/case-study.md#27"
+        }
+      ]
+    },
+    {
+      "id": "similar-shuttle-names",
+      "date": "2026-12-20",
+      "scope": "local",
+      "title": "Why Ask missed two shuttle times",
+      "note": "Ask found the right timetable but rejected the answer because “the North Pier” and “North Pier” differed by one word. I changed the check to keep the place name intact while allowing the extra article.",
+      "result": {
+        "value": "11 of 13",
+        "label": "Correct on unseen screenshot questions",
+        "detail": "On six new synthetic screenshots, Ask supported seven answers and correctly declined four questions. It declined two answerable ones. After the fix, all 13 passed on the same examples. That second run checks the fix against known cases."
+      }
+    },
+    {
+      "id": "home-search-and-check-ins",
+      "date": "2026-12-20",
+      "scope": "local",
+      "title": "One less step for three everyday tasks",
+      "note": "Home now keeps my wording when I switch between Search and Ask. I can open a recent screenshot or finish a due check-in in one tap. Opening a citation took four steps instead of five. Finding an older save still took four. These were scripted browser checks at two widths."
+    },
+    {
+      "id": "recovery-and-capture",
+      "date": "2026-12-20",
+      "scope": "local",
+      "title": "What happens if an upload arrives twice?",
+      "note": "Two simultaneous uploads and a retry left one original with its metadata intact. I also restored a synthetic library into a separate database. Five storage checks passed on the Mac for an offline iPhone prototype. Device testing and sync are still ahead."
+    },
+    {
+      "id": "ranking-replay",
+      "date": "2026-12-17",
+      "scope": "public",
+      "title": "Why I changed the order of search results",
+      "note": "Two versions of a search can get the same score and still miss different screenshots. I compared the misses one by one and gave more weight to matches where the keywords, the meaning and the visual clues agreed.",
+      "result": {
+        "value": "151 of 159",
+        "label": "First-place matches in a development replay",
+        "detail": "With fuller image descriptions, first-place matches rose from 120 to 141 on one library of 80 images. I then adjusted the ranking rules. Replaying the reconstructed searches put 151 targets first and all 159 in the top five in both Library and Ask. These examples helped me tune the system.",
+        "bars": [
+          {
+            "label": "Earlier ranking",
+            "count": 141,
+            "total": 159
+          },
+          {
+            "label": "Revised ranking",
+            "count": 151,
+            "total": 159
+          }
+        ]
+      },
+      "links": [
+        {
+          "label": "Image coverage",
+          "path": "blob/main/docs/case-study.md#28"
+        },
+        {
+          "label": "Ranking changes",
+          "path": "blob/main/docs/case-study.md#29"
+        },
+        {
+          "label": "Replay data",
+          "path": "blob/7deb044a6c0e746e2b5e538e8d4c6eb2ece01500/next/api/eval/ranking-replay-2026-12-17.json"
+        }
+      ]
+    },
+    {
+      "id": "week-01",
+      "date": "2026-12-13",
+      "scope": "public",
+      "title": "Week 1 · From saved screenshots to searchable evidence",
+      "note": "I started with a local library that could answer questions and show the original screenshot. Two copies of a slide could push a different result out of view, so I grouped them while keeping both originals available.",
+      "links": [
+        {
+          "label": "How I grouped repeated slides",
+          "path": "blob/main/docs/case-study.md#08"
+        }
+      ]
+    }
+  ]
+}
