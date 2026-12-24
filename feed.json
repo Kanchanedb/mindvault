@@ -1,7 +1,7 @@
 {
   "version": 1,
   "project": "mindvault",
-  "sequence": 3,
+  "sequence": 4,
   "build": {
     "date": "2026-12-17",
     "revision": "7deb044a6c0e746e2b5e538e8d4c6eb2ece01500",
@@ -12,6 +12,18 @@
     "checks": 6
   },
   "entries": [
+    {
+      "id": "separate-answer-checks",
+      "date": "2026-12-22",
+      "scope": "local",
+      "title": "Can an answer be relevant and still get the facts wrong?",
+      "note": "I split my offline review into four checks. Does the source support each claim? Is the answer complete? Does it address the question? Are the citations accurate? I kept list items separate so a correct first line can’t hide a mistake in the next one.",
+      "result": {
+        "value": "9 of 14",
+        "label": "Scored replies that passed the factual support check",
+        "detail": "I revisited 19 saved Safari replies. Nine passed the support check, five failed, four needed review and one made no factual claim. I used these examples to develop the checks, so the results can’t establish accuracy across the library. The live Ask feature stayed unchanged."
+      }
+    },
     {
       "id": "evidence-first-grading",
       "date": "2026-12-22",
