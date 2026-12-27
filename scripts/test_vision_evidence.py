@@ -14,6 +14,20 @@ def read(name):
 
 
 class VisionEvidenceChecks(unittest.TestCase):
+    def test_soup_example_preserves_the_error_and_its_source(self):
+        # Verify the archived observation, without requiring a new model to make the same mistake.
+        report = read("ocr-vision-soup.json")
+        self.assertEqual(report["reference"], "Simmer the soup for 35 minutes.")
+        clear, blurred = report["cases"]
+        for case, name, minutes in ((clear, "soup-clear.png", 35), (blurred, "soup-blurred.png", 95)):
+            self.assertEqual(case["file"], name)
+            pixels = (ROOT / "assets" / name).read_bytes()
+            self.assertEqual(hashlib.sha256(pixels).hexdigest(), case["sha256"])
+            self.assertEqual(case["ocr"], f"Simmer the soup for {minutes} minutes.")
+            self.assertEqual(case["excerpts"], [case["ocr"]])
+            self.assertEqual(case["answer"], f"{minutes} minutes [1]")
+            self.assertEqual(case["image_read"], "35 minutes")
+
     def test_same_images_and_queries_with_recomputed_first_hits(self):
         original = read("vision-smoke-2026-12-17-original.json")
         revised = read("vision-smoke-2026-12-17.json")

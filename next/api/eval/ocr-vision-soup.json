@@ -1,0 +1,33 @@
+{
+  "tesseract": "tesseract 5.5.2",
+  "ollama": "0.40.21",
+  "models": {
+    "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "qwen3-vl:4b": "a1b29c246319cdcb1f3842f36d29f198f737c0cf516ba1bcba34b1b974e87980"
+  },
+  "question": "How many minutes should the soup simmer?",
+  "image_prompt": "How many minutes should the soup simmer? Read only the image. Return the number and unit, or UNCLEAR if unsure.",
+  "reference": "Simmer the soup for 35 minutes.",
+  "cases": [
+    {
+      "file": "soup-clear.png",
+      "sha256": "ccfc0f5d2f50f418dc3afe3c63530ce57976c6f777a098ffd381eccf2eb55d70",
+      "ocr": "Simmer the soup for 35 minutes.",
+      "image_read": "35 minutes",
+      "answer": "35 minutes [1]",
+      "excerpts": [
+        "Simmer the soup for 35 minutes."
+      ]
+    },
+    {
+      "file": "soup-blurred.png",
+      "sha256": "4b302f0640a996b121d6e6ff0beeadead41c666f19c1513209014fe340d07390",
+      "ocr": "Simmer the soup for 95 minutes.",
+      "image_read": "35 minutes",
+      "answer": "95 minutes [1]",
+      "excerpts": [
+        "Simmer the soup for 95 minutes."
+      ]
+    }
+  ]
+}

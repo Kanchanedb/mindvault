@@ -44,3 +44,5 @@ sources/
 !/next/api/eval/library-retrieval-2026-12-17.json
 !/next/api/eval/ranking-replay-2026-12-17.json
 !/next/api/eval/human_workflow.py
+!/next/api/eval/ocr_vision.py
+!/next/api/eval/ocr-vision-soup.json

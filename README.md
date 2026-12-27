@@ -12,6 +12,7 @@ MindVault turns screenshots into a searchable library on your Mac. You can open 
 
 | Start with a claim | Follow the decision, code and test | Check the outcome |
 |---|---|---|
+| Can a citation repeat a misread number? | [Compare the clear and blurred recipe](docs/ocr-vision-verification.md) | [35 minutes became 95 in OCR and Ask](next/api/eval/ocr-vision-soup.json) |
 | Would the ranking fix help with searches written from memory? | [Collect the wording before showing any images](docs/case-study.md#30) | [Workflow verified, human results pending](docs/human-evaluation.md) |
 | Can two searches get the same score and miss different pictures? | [Investigate a ranking regression](docs/case-study.md#29) | [141 → 151 first-place hits on a 159-query replay](docs/evaluation-results.md#ranking-replay) |
 | Does analyzing the whole library improve search? | [One rescan, 159 fixed searches](docs/case-study.md#28) | [120 → 141 correct first results, including one regression](docs/evaluation-results.md#full-library-retrieval-check) |

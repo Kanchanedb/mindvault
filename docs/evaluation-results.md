@@ -157,6 +157,8 @@ In the unlinked AI agents case, a tool-testing example displaced the branding ex
 
 ## What happens when the evidence is incomplete?
 
+**What if the evidence itself is wrong?** In a [side-by-side test of OCR and vision](ocr-vision-verification.md), a blurred 35 became 95. Ask cited the erroneous number exactly. The experiment includes both synthetic images, a separate visual reading and results from offline answer verification.
+
 One cookbook mentions both soup and dal. It gives a simmer time of 12 minutes for the soup alone. [Ask](../next/api/app/ask.py) returned the time with a citation for soup and declined to give a time for dal, including when the question was lowercase. The [fact verifier](../next/api/app/fact_verifier.py) checks which dish a fact belongs to. The [wrong-dish test](../next/api/tests/test_fact_verifier.py) isolates that decision.
 
 The original scorer could count a timeout as a correct refusal because the error message contained “couldn't.” I changed the rule. Only the exact no-evidence reply with an empty source list counts as an abstention. A [timeout regression test](../next/api/tests/test_eval_ask.py) simulates a failed chat request and verifies that it fails the scoring rule. Service and verification failures have separate labels. A missing query embedding fails the run so keyword search alone cannot mask an outage.
